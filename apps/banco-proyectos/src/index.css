@@ -227,6 +227,12 @@
      to win over the .border utilities of the cards. */
   .type-chip { background-color: var(--tn-bg); color: var(--tn-fg); box-shadow: inset 0 0 0 1.5px var(--tn-line); }
   .hue-card.hue-card { border-top: 4px solid var(--tn-solid); background-image: linear-gradient(180deg, var(--tn-bg), rgb(255 255 255 / 0) 96px); }
+  /* Hardware (tn-journals) and software (tn-events) tables of a project: a translucent tint of the hue that fades
+     downward, like the tinted header of .hue-card, with header, lines and row hover in the same hue. */
+  .tech-table { border-color: color-mix(in srgb, var(--tn-line) 70%, transparent); background-image: linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 90%, transparent), color-mix(in srgb, var(--tn-bg) 35%, transparent)); }
+  .tech-table-head { background-color: color-mix(in srgb, var(--tn-solid) 12%, transparent); border-color: color-mix(in srgb, var(--tn-line) 70%, transparent); }
+  .tech-table-body > * + * { border-top: 1px solid color-mix(in srgb, var(--tn-line) 40%, transparent); }
+  .tech-table-row:hover { background-color: color-mix(in srgb, var(--tn-solid) 7%, transparent); }
   /* Left edge in the hue of the page (tone class sets --tn-*): the optional project hint card of /eventos. */
   .hue-edge.hue-edge { border-left: 5px solid var(--tn-solid); background-color: var(--tn-bg); }
 

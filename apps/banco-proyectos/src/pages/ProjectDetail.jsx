@@ -35,7 +35,11 @@ const SectionHeading = ({ id, Icon, title, help }) => (
     </div>
 );
 
-const TABLE_HEAD = 'bg-gray-100 border-b border-gray-200 text-xs font-extrabold uppercase tracking-wider text-gray-900';
+// Hardware and software tables: .tech-table paints the --tn-* hue of a tone class (tn-journals teal, tn-events purple)
+// as a fading tint, the same hue as the «Dónde publicar» and «Ver eventos» buttons.
+const TECH_TABLE_WRAP = 'tech-table overflow-x-auto rounded-xl border shadow-sm backdrop-blur-sm';
+const TECH_TABLE_HEAD = 'tech-table-head border-b text-xs font-extrabold uppercase tracking-wider text-gray-900';
+const TECH_TABLE_ROW = 'tech-table-row transition-colors';
 
 const ProjectDetail = () => {
     const { id } = useParams();
@@ -198,25 +202,25 @@ const ProjectDetail = () => {
                     {/* Hardware Necesario - Tabla */}
                     <section aria-labelledby="sec-hardware">
                         <SectionHeading id="sec-hardware" Icon={Cpu} title="Hardware necesario" help="Componentes físicos que necesitas: placas, sensores y actuadores, con su función." />
-                        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+                        <div className={`${TECH_TABLE_WRAP} tn-journals`}>
                             <table className="w-full text-left border-collapse">
                                 <caption className="sr-only">Componentes de hardware del proyecto</caption>
                                 <thead>
-                                    <tr className={TABLE_HEAD}>
+                                    <tr className={TECH_TABLE_HEAD}>
                                         <th scope="col" className="py-3 px-4 w-12 text-center">#</th>
                                         <th scope="col" className="py-3 px-4">Componente</th>
                                         <th scope="col" className="py-3 px-4">Categoría</th>
                                         <th scope="col" className="py-3 px-4">Función / Especificación</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100 text-sm">
+                                <tbody className="tech-table-body text-sm">
                                     {project.hardware_tabla ? (
                                         project.hardware_tabla.map((item, i) => (
-                                            <tr key={i} className="hover:bg-gray-50 transition-colors">
+                                            <tr key={i} className={TECH_TABLE_ROW}>
                                                 <td className="py-3 px-4 text-center font-bold text-sem-text-2 text-xs">{i + 1}</td>
                                                 <td className="py-3 px-4 font-semibold text-gray-900">{item.componente}</td>
                                                 <td className="py-3 px-4">
-                                                    <span className="badge badge-sector">
+                                                    <span className="badge badge-tone">
                                                         {item.categoria || 'Hardware'}
                                                     </span>
                                                 </td>
@@ -225,7 +229,7 @@ const ProjectDetail = () => {
                                         ))
                                     ) : (
                                         project.hardware.map((item, i) => (
-                                            <tr key={i} className="hover:bg-gray-50 transition-colors">
+                                            <tr key={i} className={TECH_TABLE_ROW}>
                                                 <td className="py-3 px-4 text-center font-bold text-sem-text-2 text-xs">{i + 1}</td>
                                                 <td className="py-3 px-4 font-semibold text-gray-900" colSpan={3}>{item}</td>
                                             </tr>
@@ -239,25 +243,25 @@ const ProjectDetail = () => {
                     {/* Software y Plataformas - Tabla */}
                     <section aria-labelledby="sec-software">
                         <SectionHeading id="sec-software" Icon={Layers} title="Software y plataformas" help="Herramientas, lenguajes y plataformas que se usan, con su tipo y su uso." />
-                        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+                        <div className={`${TECH_TABLE_WRAP} tn-events`}>
                             <table className="w-full text-left border-collapse">
                                 <caption className="sr-only">Herramientas de software del proyecto</caption>
                                 <thead>
-                                    <tr className={TABLE_HEAD}>
+                                    <tr className={TECH_TABLE_HEAD}>
                                         <th scope="col" className="py-3 px-4 w-12 text-center">#</th>
                                         <th scope="col" className="py-3 px-4">Herramienta</th>
                                         <th scope="col" className="py-3 px-4">Tipo</th>
                                         <th scope="col" className="py-3 px-4">Descripción / Uso</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100 text-sm">
+                                <tbody className="tech-table-body text-sm">
                                     {project.software_tabla ? (
                                         project.software_tabla.map((item, i) => (
-                                            <tr key={i} className="hover:bg-gray-50 transition-colors">
+                                            <tr key={i} className={TECH_TABLE_ROW}>
                                                 <td className="py-3 px-4 text-center font-bold text-sem-text-2 text-xs">{i + 1}</td>
                                                 <td className="py-3 px-4 font-semibold text-gray-900">{item.herramienta}</td>
                                                 <td className="py-3 px-4">
-                                                    <span className="badge badge-sector">
+                                                    <span className="badge badge-tone">
                                                         {item.tipo || 'Software'}
                                                     </span>
                                                 </td>
@@ -266,7 +270,7 @@ const ProjectDetail = () => {
                                         ))
                                     ) : (
                                         project.software.map((item, i) => (
-                                            <tr key={i} className="hover:bg-gray-50 transition-colors">
+                                            <tr key={i} className={TECH_TABLE_ROW}>
                                                 <td className="py-3 px-4 text-center font-bold text-sem-text-2 text-xs">{i + 1}</td>
                                                 <td className="py-3 px-4 font-semibold text-gray-900" colSpan={3}>{item}</td>
                                             </tr>
