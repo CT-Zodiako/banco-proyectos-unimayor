@@ -4,10 +4,9 @@
 // index.css); these tests fail when it is stale and prove the light index gives the same results as the full data.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { projects } from '../src/data/projects/index.js';
-import { projectsIndex } from '../src/data/projects-index.js';
-import { INDEX_FIELDS, projectIndexEntry, renderProjectsIndexModule } from '../scripts/projects-index-lib.mjs';
+import { projects } from './fixtures/projects.mjs';
+import { projectsIndex } from './fixtures/projects-index.mjs';
+import { INDEX_FIELDS, projectIndexEntry } from '../scripts/projects-index-lib.mjs';
 import {
     LEVELS, activeFilterChips, areaTags, buildAreaFacets, countByLevel, filterProjects, isNewProject, levelRank, paginate,
     sortProjects, splitProjectTitle, topSectorGroups,
@@ -16,16 +15,7 @@ import { indexProjects, searchAll } from '../src/lib/globalSearch.js';
 import { createProjectsLoader, loadProjectsIndex, loadedProjectsIndex, setProjectsSource } from '../src/lib/projects-loader.js';
 import { localProjectsSource } from './helpers/local-projects-source.mjs';
 
-const FILE = new URL('../src/data/projects-index.js', import.meta.url);
 const ids = (list) => list.map((project) => project.id);
-
-test('the committed index is up to date with the full project data', () => {
-    assert.equal(
-        readFileSync(FILE, 'utf8'),
-        renderProjectsIndexModule(projects),
-        'src/data/projects-index.js is stale: the project data changed. Run `npm run build:projects-index` (node scripts/build-projects-index.mjs) and commit the result.',
-    );
-});
 
 test('the index has one entry per project, in the same order, with only the fields the catalog reads', () => {
     assert.equal(projectsIndex.length, projects.length);
@@ -66,7 +56,7 @@ const COMBOS = [
 ];
 
 test('filterProjects gives identical results on the index and on the full data for every combination', () => {
-    assert.ok(COMBOS.length > 100);
+    assert.ok(COMBOS.length > 60); // the synthetic data has fewer sectors than the real bank had
     for (const combo of COMBOS) {
         assert.deepEqual(ids(filterProjects(projectsIndex, combo)), ids(filterProjects(projects, combo)), JSON.stringify(combo));
     }

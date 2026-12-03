@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockDataFetch, renderApp } from './helpers.jsx';
 import { PROJECT_ID } from './fixtures.js';
-import { projects } from '../../src/data/projects/index.js';
+import { projects } from '../fixtures/projects.mjs';
 import { areaTags, filterProjects } from '../../src/lib/catalog.js';
 
 const SHARE = 'Compartir esta búsqueda';

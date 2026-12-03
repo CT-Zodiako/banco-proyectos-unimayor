@@ -8,7 +8,7 @@ import { PROJECT_ID } from './fixtures.js';
 const ROUTES = [
     { url: '/', h1: /Banco de Proyectos/ },
     { url: '/proyectos', h1: 'Explorar proyectos' },
-    { url: `/proyecto/${PROJECT_ID}`, h1: /Monitoreo Agrícola Distribuido/ },
+    { url: `/proyecto/${PROJECT_ID}`, h1: /Proyecto de prueba 1 de SBC-IoT/ },
     { url: '/oportunidades', h1: 'Mis oportunidades' },
     { url: '/patentes', h1: 'Proyectos de patentes' },
     { url: '/contacto', h1: 'Contacto' },

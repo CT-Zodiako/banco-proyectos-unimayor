@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProjectsLoader, loadProjects, loadedProjects, setProjectsSource } from '../src/lib/projects-loader.js';
 import { localProjectsSource } from './helpers/local-projects-source.mjs';
-import { projects } from '../src/data/projects/index.js';
+import { projects } from './fixtures/projects.mjs';
 
 const source = [{ id: 'a' }, { id: 'b' }];
 

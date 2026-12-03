@@ -2,9 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // Vendor libraries get their own long-lived chunks, so a change in the app code does not invalidate them in the
-// browser cache. `projects-data` is the full 286 projects (src/data, only the project page needs it) and
-// `projects-index` the light index the catalog reads (generated, src/data/projects-index.js); both load on demand
-// through src/lib/projects-loader.js. areas.js stays out of them because the catalog code reads it at startup.
+// browser cache. The projects are not part of the bundle at all: they are private and come from Firestore after sign-in
+// (src/lib/projects-loader.js).
 const VENDOR_CHUNKS = [
     ['react', /node_modules\/(react|react-dom|scheduler)\//],
     ['router', /node_modules\/(react-router|react-router-dom|@remix-run\/router)\//],
@@ -15,19 +14,17 @@ const VENDOR_CHUNKS = [
 export function manualChunks(id) {
     const vendor = VENDOR_CHUNKS.find(([, pattern]) => pattern.test(id))
     if (vendor) return vendor[0]
-    if (id.endsWith('/src/data/projects-index.js')) return 'projects-index'
-    if (/\/src\/data\/(baseProjects\.js|projects\/)/.test(id) && !id.endsWith('/areas.js')) return 'projects-data'
     return undefined
 }
 
 // A page opened by its URL (a shared link, a reload) would find out which chunks it needs only after the entry runs:
 // entry -> page chunk -> its data, one round trip after another. Each route lists here the page chunk and the extra
-// chunks it always needs (the projects index or data), and the build writes a small script into index.html that asks for them with
+// chunks it always needs, and the build writes a small script into index.html that asks for them with
 // <link rel="modulepreload"> as soon as the HTML is parsed, in parallel with the entry.
 export const ROUTE_PRELOADS = [
-    ['^/proyectos/?$', ['ProjectsCatalog', 'projects-index']],
-    ['^/proyecto/', ['ProjectDetail', 'projects-data']],
-    ['^/proyectos/comparar/?$', ['CompareProjects', 'projects-data']],
+    ['^/proyectos/?$', ['ProjectsCatalog']],
+    ['^/proyecto/', ['ProjectDetail']],
+    ['^/proyectos/comparar/?$', ['CompareProjects']],
     ['^/eventos/?$', ['Eventos']],
     ['^/donde-publicar/?$', ['DondePublicar']],
     ['^/oportunidades/?$', ['Opportunities']],
@@ -37,7 +34,7 @@ export const ROUTE_PRELOADS = [
 ]
 
 // [[pattern, [url, ...]], ...] for the chunks of a built bundle: each wanted chunk (matched by its name: the page file
-// name, or `projects-data`) and what it imports, except what the entry loads anyway.
+// name) and what it imports, except what the entry loads anyway.
 export function preloadMap(bundle, base = '/') {
     const chunks = Object.values(bundle).filter((item) => item.type === 'chunk')
     const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]))
@@ -85,8 +82,5 @@ export default defineConfig({
     server: { proxy: { '/api': 'http://127.0.0.1:3000' } },
     build: {
         rollupOptions: { output: { manualChunks } },
-        // The only chunk above 500 kB is projects-data (~1.2 MB of text, ~260 kB gzipped with 286 projects), lazy on purpose: only the
-        // project page and the comparison load it. 1500 keeps the warning for any other chunk (T27: it passed 1000 with the 50 health projects).
-        chunkSizeWarningLimit: 1500,
     },
 })

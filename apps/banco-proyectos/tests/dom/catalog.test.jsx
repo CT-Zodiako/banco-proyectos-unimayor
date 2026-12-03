@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { mockDataFetch, renderApp } from './helpers.jsx';
-import { projects } from '../../src/data/projects/index.js';
+import { projects } from '../fixtures/projects.mjs';
 import { filterProjects } from '../../src/lib/catalog.js';
 import { eventsForProjectUrl, wherePublishUrl } from '../../src/lib/links.js';
 
@@ -249,7 +249,7 @@ describe('main navigation', () => {
     it('marks «Proyectos» on a project page and nothing in the nav on a page without item', async () => {
         mockDataFetch();
         await renderApp('/proyecto/proj_001');
-        await screen.findByRole('heading', { level: 1, name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('heading', { level: 1, name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(current()).toEqual(['Proyectos de investigación']);
     });
 

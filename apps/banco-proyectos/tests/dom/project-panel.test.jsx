@@ -5,21 +5,21 @@ import { deferred, mockDataFetch, renderApp } from './helpers.jsx';
 import { PROJECT_ID } from './fixtures.js';
 
 const PROJECT_URL = `/proyecto/${PROJECT_ID}`;
-const panel = () => screen.queryByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+const panel = () => screen.queryByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
 const tab = (name) => screen.getByRole('tab', { name });
 
 describe('project slide-over panel: opening', () => {
     it('does not open without ?panel=', async () => {
         mockDataFetch();
         await renderApp(PROJECT_URL);
-        await screen.findByRole('heading', { level: 1, name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('heading', { level: 1, name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(panel()).toBeNull();
     });
 
     it('opens the journals tab from ?panel=revistas and lists the journals', async () => {
         mockDataFetch();
         await renderApp(`${PROJECT_URL}?panel=revistas`);
-        const dialog = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const dialog = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(tab(/^Revistas/).getAttribute('aria-selected')).toBe('true');
         expect(tab(/^Eventos/).getAttribute('aria-selected')).toBe('false');
         const results = await within(dialog).findByRole('region', { name: 'Revistas sugeridas' });
@@ -32,7 +32,7 @@ describe('project slide-over panel: opening', () => {
     it('opens the events tab from ?panel=eventos and lists the events of the project', async () => {
         const { requests } = mockDataFetch();
         await renderApp(`${PROJECT_URL}?panel=eventos`);
-        const dialog = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const dialog = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(tab(/^Eventos/).getAttribute('aria-selected')).toBe('true');
         const results = await within(dialog).findByRole('region', { name: 'Eventos encontrados' });
         // Only the two events sharing the project topic (IoT) are listed.
@@ -46,7 +46,7 @@ describe('project slide-over panel: opening', () => {
     it('ignores an invalid ?panel= value', async () => {
         mockDataFetch();
         await renderApp(`${PROJECT_URL}?panel=otro`);
-        await screen.findByRole('heading', { level: 1, name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('heading', { level: 1, name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(panel()).toBeNull();
         expect(screen.queryByRole('tab')).toBeNull();
     });
@@ -58,7 +58,7 @@ describe('project slide-over panel: opening', () => {
         const trigger = await screen.findByRole('button', { name: 'Ver los eventos aquí' });
         expect(trigger.getAttribute('aria-expanded')).toBe('false');
         await user.click(trigger);
-        await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(window.location.search).toBe('?panel=eventos');
         expect(trigger.getAttribute('aria-expanded')).toBe('true');
         expect(tab(/^Eventos/).getAttribute('aria-selected')).toBe('true');
@@ -70,7 +70,7 @@ describe('project slide-over panel: tabs', () => {
         mockDataFetch();
         const user = userEvent.setup();
         await renderApp(`${PROJECT_URL}?panel=revistas`);
-        await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         tab(/^Revistas/).focus();
 
         await user.keyboard('{ArrowRight}');
@@ -97,7 +97,7 @@ describe('project slide-over panel: tabs', () => {
         mockDataFetch();
         const user = userEvent.setup();
         await renderApp(`${PROJECT_URL}?panel=revistas`);
-        await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         await screen.findByRole('region', { name: 'Revistas sugeridas' });
 
         await user.click(tab(/^Eventos/));
@@ -118,7 +118,7 @@ describe('project slide-over panel: tabs', () => {
         const user = userEvent.setup();
         await renderApp(`${PROJECT_URL}?x=1`);
         await user.click(await screen.findByRole('button', { name: 'Ver las revistas aquí' }));
-        await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(window.location.search).toBe('?x=1&panel=revistas');
         await user.click(tab(/^Eventos/));
         expect(window.location.search).toBe('?x=1&panel=eventos');
@@ -132,7 +132,7 @@ describe('project slide-over panel: closing', () => {
         await renderApp(PROJECT_URL);
         const trigger = await screen.findByRole('button', { name: 'Ver las revistas aquí' });
         await user.click(trigger);
-        await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         // The focus moves into the panel on open.
         expect(document.activeElement).toBe(screen.getByRole('button', { name: /Cerrar(?! sesión)/ }));
 
@@ -147,7 +147,7 @@ describe('project slide-over panel: closing', () => {
         mockDataFetch();
         const user = userEvent.setup();
         await renderApp(`${PROJECT_URL}?panel=eventos&x=1`);
-        await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
 
         await user.keyboard('{Escape}');
         await waitFor(() => expect(panel()).toBeNull());
@@ -159,7 +159,7 @@ describe('project slide-over panel: closing', () => {
         mockDataFetch();
         const user = userEvent.setup();
         await renderApp(`${PROJECT_URL}?panel=revistas`);
-        await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         await user.click(screen.getByRole('button', { name: /Cerrar(?! sesión)/ }));
         await waitFor(() => expect(panel()).toBeNull());
         expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Ver las revistas aquí' }));
@@ -171,7 +171,7 @@ describe('project slide-over panel: «Abrir en la página completa»', () => {
         mockDataFetch();
         const user = userEvent.setup();
         await renderApp(`${PROJECT_URL}?panel=revistas`);
-        const dialog = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const dialog = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         const header = () => within(dialog).getByRole('link', { name: /Abrir en la página completa/ });
         expect(header().getAttribute('href')).toBe(`/donde-publicar?p=${PROJECT_ID}`);
         const card = await within(dialog).findByRole('complementary', { name: 'Vista general de revistas' });
@@ -187,7 +187,7 @@ describe('project slide-over panel: «Abrir en la página completa»', () => {
         mockDataFetch();
         const user = userEvent.setup();
         await renderApp(`${PROJECT_URL}?panel=eventos`);
-        const dialog = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const dialog = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         await user.click(within(dialog).getByRole('link', { name: /Abrir en la página completa/ }));
         expect(await screen.findByRole('heading', { level: 1, name: 'Buscador de eventos académicos' })).toBeTruthy();
         expect(window.location.pathname).toBe('/eventos');
@@ -204,7 +204,7 @@ describe('project slide-over panel: loading and errors', () => {
         const download = deferred();
         mockDataFetch((path, response) => (path === file ? download.promise.then(() => response) : response));
         await renderApp(`${PROJECT_URL}?panel=${panelTab}`);
-        const dialog = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const dialog = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(await within(dialog).findByRole('status', { name: 'Cargando' })).toBeTruthy();
         expect(within(dialog).queryByRole('region', { name: region })).toBeNull();
 
@@ -223,7 +223,7 @@ describe('project slide-over panel: loading and errors', () => {
         });
         const user = userEvent.setup();
         await renderApp(`${PROJECT_URL}?panel=revistas`);
-        const dialog = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const dialog = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         const alert = await within(dialog).findByRole('alert');
         expect(alert.textContent).toContain('No se pudo cargar las revistas');
         expect(within(dialog).queryByRole('region', { name: 'Revistas sugeridas' })).toBeNull();
@@ -237,7 +237,7 @@ describe('project slide-over panel: loading and errors', () => {
     it('treats an HTTP error as a failed download', async () => {
         mockDataFetch((path, response) => (path === '/data/eventos.json' ? { ok: false, status: 503, json: async () => ({}) } : response));
         await renderApp(`${PROJECT_URL}?panel=eventos`);
-        const dialog = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const dialog = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         const alert = await within(dialog).findByRole('alert');
         expect(alert.textContent).toContain('No se pudo cargar los eventos');
         expect(within(alert).getByRole('button', { name: 'Reintentar' })).toBeTruthy();

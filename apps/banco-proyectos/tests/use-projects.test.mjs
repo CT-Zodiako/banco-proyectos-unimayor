@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { useProjects } from '../src/hooks/useProjects.js';
 import { loadProjects, setProjectsSource } from '../src/lib/projects-loader.js';
 import { localProjectsSource } from './helpers/local-projects-source.mjs';
-import { projects } from '../src/data/projects/index.js';
+import { projects } from './fixtures/projects.mjs';
 
 // useProjects used to return the bundled list synchronously. It now loads the data chunk on demand (a React hook:
 // its states, retry and the pages that wait on it are covered in tests/dom/projects-loading.test.jsx); this pins what

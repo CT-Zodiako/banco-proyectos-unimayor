@@ -15,7 +15,7 @@ const ev = (id, extra = {}) => ({
 });
 
 const project = {
-    id: 'proj_001', title: 'Sistema de Monitoreo Agrícola Distribuido con MQTT', emoji: '🌾', area: 'SBC-IoT',
+    id: 'proj_001', title: 'Sistema de Proyecto de prueba 1 de SBC-IoT', emoji: '🌾', area: 'SBC-IoT',
     level: 'Intermedio', topics: ['IoT', 'Sistemas Ciberfísicos', 'Redes'],
     keywords: ['mqtt', 'agricultura', 'raspberry pi', 'vision', 'ros'],
 };

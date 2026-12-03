@@ -19,12 +19,12 @@ vi.mock('../../src/lib/auth/index.js', () => ({
     // to hold or fail «the download», exactly as it did when the app imported them itself.
     readDoc: async (collection, id) => {
         if (globalThis.__readDoc) return globalThis.__readDoc(collection, id);
-        if (collection === 'proyectos' && id === 'indice') return { items: (await import('../../src/data/projects-index.js')).projectsIndex };
+        if (collection === 'proyectos' && id === 'indice') return { items: (await import('../fixtures/projects-index.mjs')).projectsIndex };
         return null;
     },
     readCollection: async (name) => {
         if (globalThis.__readCollection) return globalThis.__readCollection(name);
-        return name === 'proyectos' ? [{ id: 'detalle_01', items: (await import('../../src/data/projects/index.js')).projects }] : [];
+        return name === 'proyectos' ? [{ id: 'detalle_01', items: (await import('../fixtures/projects.mjs')).projects }] : [];
     },
 }));
 

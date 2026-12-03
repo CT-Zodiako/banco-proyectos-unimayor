@@ -6,11 +6,11 @@ import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deferred, mockDataFetch, renderApp } from './helpers.jsx';
-import { projects } from '../../src/data/projects/index.js';
-import { projectsIndex } from '../../src/data/projects-index.js';
+import { projects } from '../fixtures/projects.mjs';
+import { projectsIndex } from '../fixtures/projects-index.mjs';
 
-const FULL = '../../src/data/projects/index.js';
-const INDEX = '../../src/data/projects-index.js';
+const FULL = '../fixtures/projects.mjs';
+const INDEX = '../fixtures/projects-index.mjs';
 
 beforeEach(() => { vi.spyOn(console, 'error').mockImplementation(() => {}); }); // the failed chunk is logged by React and jsdom
 afterEach(() => { vi.doUnmock(FULL); vi.doUnmock(INDEX); vi.unstubAllGlobals(); });
@@ -143,7 +143,7 @@ describe('only the project page downloads the full projects', () => {
         const index = controlProjects({ module: INDEX, failures: 99 });
         mockDataFetch();
         await renderApp('/proyecto/proj_001', { preloadProjects: false });
-        expect(await screen.findByRole('heading', { level: 1, name: /Monitoreo Agrícola Distribuido/ })).toBeTruthy();
+        expect(await screen.findByRole('heading', { level: 1, name: /Proyecto de prueba 1 de SBC-IoT/ })).toBeTruthy();
         expect(full.attempts).toBe(1);
         expect(index.attempts).toBe(0);
     });
@@ -202,7 +202,7 @@ describe('pages that need the projects', () => {
         await renderApp('/proyecto/proj_001', { settle: false, preloadProjects: false });
         expect(within(screen.getByRole('main')).getByRole('status')).toBeTruthy();
         gate.resolve();
-        expect(await screen.findByRole('heading', { level: 1, name: /Monitoreo Agrícola Distribuido/ })).toBeTruthy();
+        expect(await screen.findByRole('heading', { level: 1, name: /Proyecto de prueba 1 de SBC-IoT/ })).toBeTruthy();
     });
 
     it('/proyecto/proj_inexistente says «Proyecto no encontrado» once the data is loaded', async () => {

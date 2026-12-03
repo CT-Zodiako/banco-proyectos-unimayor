@@ -11,7 +11,7 @@ test('the event data is plain JSON with the payload keys the page reads', () => 
     assert.match(data.generated, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(data.topics.length > 0);
     assert.ok(data.events.length > 0);
-    assert.ok(data.projects.length > 0);
+    assert.deepEqual(data.projects, [], 'the projects are private: the public file never carries them');
     assert.equal('sample' in data, false);
 });
 
@@ -63,13 +63,9 @@ test('the source counts add up to the events in the file', () => {
     assert.equal(total, data.events.length);
 });
 
-test('projects carry the profile used for the affinity estimate', () => {
-    for (const project of data.projects) {
-        assert.equal(typeof project.id, 'string');
-        assert.equal(typeof project.title, 'string');
-        assert.ok(Array.isArray(project.topics));
-        assert.ok(Array.isArray(project.keywords));
-    }
+test('the public file carries no project data', () => {
+    assert.deepEqual(data.projects, []);
+    assert.equal(/proj_\d{3}/.test(JSON.stringify(data)), false, 'no project id is left in the public file');
 });
 
 test('no sample data ships with the app', () => {

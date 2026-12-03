@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { mockDataFetch, renderApp } from './helpers.jsx';
 import { PROJECT_ID } from './fixtures.js';
-import { projects } from '../../src/data/projects/index.js';
+import { projects } from '../fixtures/projects.mjs';
 import { buildAreaFacets, areaTags } from '../../src/lib/catalog.js';
 import { STORAGE_KEY } from '../../src/lib/opportunities.js';
 import { eventsForProjectUrl, wherePublishUrl, EVENTS_URL, PUBLISH_URL } from '../../src/lib/links.js';
@@ -134,7 +134,7 @@ describe('ProjectDetail: sections, metrics and actions', () => {
         const user = userEvent.setup();
         await open(`/proyecto/${PROJECT_ID}`);
         await user.click(await screen.findByRole('button', { name: 'Ver los eventos aquí' }));
-        expect(await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ })).toBeTruthy();
+        expect(await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ })).toBeTruthy();
         expect(window.location.search).toBe('?panel=eventos');
     });
 });

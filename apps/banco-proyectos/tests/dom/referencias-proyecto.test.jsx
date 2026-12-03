@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockDataFetch, renderApp } from './helpers.jsx';
-import { projects } from '../../src/data/projects/index.js';
+import { projects } from '../fixtures/projects.mjs';
 
 // T27 of odd/tasks/mejora-visual.md: the project data stores `referencias` as a list of citation texts (the validator
 // in scripts/projects-validation.mjs demands texts), so the project page has to show each text, not an empty link.

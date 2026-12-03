@@ -10,7 +10,7 @@ import { lazyRoute } from '../../src/lib/lazyRoute.jsx';
 
 const ROUTES = [
     ['/proyectos', { level: 1, name: 'Explorar proyectos' }],
-    ['/proyecto/proj_001', { level: 1, name: /Monitoreo Agrícola Distribuido/ }],
+    ['/proyecto/proj_001', { level: 1, name: /Proyecto de prueba 1 de SBC-IoT/ }],
     ['/acerca', { level: 1, name: 'Sobre el Banco de Proyectos' }],
     ['/contacto', { level: 1, name: 'Contacto' }],
     ['/oportunidades', { level: 1, name: 'Mis oportunidades' }],

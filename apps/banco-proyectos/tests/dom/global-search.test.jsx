@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { deferred, mockDataFetch, renderApp } from './helpers.jsx';
 import { PROJECT_ID, eventosFixture, publicarFixture } from './fixtures.js';
-import { projects } from '../../src/data/projects/index.js';
+import { projects } from '../fixtures/projects.mjs';
 import { filterProjects } from '../../src/lib/catalog.js';
 import { PANEL_NARROW_QUERY } from '../../src/lib/project-panel.js';
 
@@ -139,12 +139,12 @@ describe('opening', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
         cleanup();
         await openApp(`/proyecto/${PROJECT_ID}?panel=revistas`);
-        const panel = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const panel = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(panel.getAttribute('aria-modal')).toBe('true');
         await user.keyboard('{Control>}k{/Control}');
         fireEvent.keyDown(document.body, { key: '/' });
         expect(screen.getAllByRole('dialog')).toHaveLength(1);
-        expect(screen.getByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ })).toBe(panel);
+        expect(screen.getByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ })).toBe(panel);
         expect(screen.queryByRole('dialog', { name: BUTTON })).toBeNull();
     });
 
@@ -233,8 +233,8 @@ describe('results', () => {
         await search(user, 'gateway iot');
         const [project] = options();
         expect(project.querySelector('.badge').textContent).toBe('Proyecto');
-        expect(project.textContent).toContain('Gateway IoT Multi-Protocolo para Edificio Inteligente');
-        expect(project.textContent).toContain('SBC-IoT · Avanzado');
+        expect(project.textContent).toContain('Proyecto de prueba 25 de');
+        expect(project.textContent).toContain('AIoT + IoT con Visión Artificial · Avanzado');
     });
 
     it('ignore accents and case', async () => {
@@ -325,17 +325,17 @@ describe('choosing a result', () => {
     it('Enter on a project opens its page and closes the dialog', async () => {
         const user = await openApp('/oportunidades');
         await openWithButton(user);
-        await search(user, 'gateway iot multi-protocolo');
+        await search(user, 'prueba 2 de');
         await user.keyboard('{Enter}');
         expect(route()).toBe('/proyecto/proj_002');
         expect(screen.queryByRole('dialog')).toBeNull();
-        expect(await screen.findByRole('heading', { level: 1, name: /Gateway IoT Multi-Protocolo/ })).toBeTruthy();
+        expect(await screen.findByRole('heading', { level: 1, name: /Proyecto de prueba 2 de SBC-IoT/ })).toBeTruthy();
     });
 
     it('a click on a project does the same', async () => {
         const user = await openApp();
         await openWithButton(user);
-        await search(user, 'gateway iot multi-protocolo');
+        await search(user, 'prueba 2 de');
         await user.click(options()[0]);
         expect(route()).toBe('/proyecto/proj_002');
         expect(screen.queryByRole('dialog')).toBeNull();
@@ -527,7 +527,7 @@ describe('loading and failures', () => {
         await openWithButton(user);
         expect(within(status()).getByText('Cargando eventos y revistas…')).toBeTruthy();
         await search(user, 'gateway iot');
-        expect(optionNames().some((name) => name.includes('Gateway IoT Multi-Protocolo'))).toBe(true);
+        expect(optionNames().some((name) => name.includes('Proyecto de prueba 25 de'))).toBe(true);
         expect(within(status()).getByText('Cargando eventos y revistas…')).toBeTruthy();
         events.resolve(json(eventosFixture));
         catalog.resolve(json(publicarFixture.journals));

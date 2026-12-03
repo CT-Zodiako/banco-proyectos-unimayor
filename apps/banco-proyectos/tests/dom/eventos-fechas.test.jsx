@@ -228,7 +228,7 @@ describe('project panel: same date fields', () => {
     it('the events tab of the project panel uses the dd/mm/aaaa fields and filters by them', async () => {
         mockDataFetch();
         await renderApp(`/proyecto/${PROJECT_ID}?panel=eventos`);
-        const dialog = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const dialog = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         await within(dialog).findByRole('region', { name: 'Eventos encontrados' });
         const user = userEvent.setup();
         const input = within(dialog).getByLabelText('Inicio desde');

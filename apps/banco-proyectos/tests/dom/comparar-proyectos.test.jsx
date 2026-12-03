@@ -6,12 +6,12 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deferred, mockDataFetch, renderApp } from './helpers.jsx';
-import { projects } from '../../src/data/projects/index.js';
+import { projects } from '../fixtures/projects.mjs';
 import { splitProjectTitle } from '../../src/lib/catalog.js';
 
 const STORAGE_KEY = 'banco.compareProjects';
 const CATALOG_SEARCH_KEY = 'banco.catalogSearch';
-const FULL = '../../src/data/projects/index.js';
+const FULL = '../fixtures/projects.mjs';
 const PAGE = '../../src/pages/CompareProjects.jsx';
 const MESSAGE = 'Máximo 3 proyectos. Quita uno para añadir otro.';
 
@@ -343,7 +343,7 @@ describe('/proyectos/comparar: the table', () => {
         expect(within(hardware[2]).getAllByRole('listitem')).toHaveLength(byId('proj_161').hardware_tabla.length);
         const specific = within(rowOf(table, 'Objetivos específicos')).getAllByRole('cell');
         expect(within(specific[2]).getAllByRole('listitem')).toHaveLength(3);
-        expect(within(rowOf(table, 'Descripción')).getAllByRole('cell')[0].textContent).toMatch(/^Red de sensores distribuidos/);
+        expect(within(rowOf(table, 'Descripción')).getAllByRole('cell')[0].textContent).toMatch(/^Descripción de prueba 1 en SBC-IoT/);
     });
 
     it('each column has the actions: Ver proyecto, Dónde publicar, Ver eventos (type hues) and Quitar', async () => {

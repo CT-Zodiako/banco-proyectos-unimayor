@@ -18,12 +18,8 @@ test('vendor libraries go to their own chunks', () => {
     assert.equal(chunkOf('node_modules/lucide-react/dist/esm/icons/clock.js'), 'icons');
 });
 
-test('the 286 projects go to projects-data, but areas.js (read by the catalog at startup) and the app code do not', () => {
-    assert.equal(chunkOf('src/data/baseProjects.js'), 'projects-data');
-    assert.equal(chunkOf('src/data/projects/index.js'), 'projects-data');
-    assert.equal(chunkOf('src/data/projects/robotica.js'), 'projects-data');
+test('the app code and the area names (read by the catalog at startup) stay out of the vendor chunks; the projects are not in the bundle', () => {
     assert.equal(chunkOf('src/data/projects/areas.js'), undefined);
-    assert.equal(chunkOf('src/data/projects-index.js'), 'projects-index');
     assert.equal(chunkOf('src/lib/catalog.js'), undefined);
     assert.equal(chunkOf('src/pages/ProjectsPage.jsx'), undefined);
     assert.equal(chunkOf('node_modules/some-other-lib/index.js'), undefined);
@@ -36,8 +32,6 @@ const bundle = Object.fromEntries([
     chunk('assets/ProjectsCatalog.js', 'ProjectsCatalog', ['assets/react.js', 'assets/ProjectCard.js']),
     chunk('assets/ProjectCard.js', 'ProjectCard', ['assets/react.js']),
     chunk('assets/CompareProjects.js', 'CompareProjects', ['assets/react.js', 'assets/ProjectCard.js']),
-    chunk('assets/projects-data.js', 'projects-data'),
-    chunk('assets/projects-index.js', 'projects-index'),
     chunk('assets/Eventos.js', 'Eventos', ['assets/useLazyData.js']),
     chunk('assets/useLazyData.js', 'useLazyData'),
     { type: 'asset', fileName: 'assets/index.css' },
@@ -45,20 +39,15 @@ const bundle = Object.fromEntries([
 
 test('preloadMap lists, per route, its page chunk and what it needs, without what the entry already loads', () => {
     const map = Object.fromEntries(preloadMap(bundle, '/'));
-    assert.deepEqual(map['^/proyectos/?$'], ['/assets/ProjectsCatalog.js', '/assets/ProjectCard.js', '/assets/projects-index.js']);
-    // the project page needs the full data, not the light index
-    assert.ok(map['^/proyecto/'].includes('/assets/projects-data.js'));
-    assert.ok(!map['^/proyecto/'].includes('/assets/projects-index.js'));
+    assert.deepEqual(map['^/proyectos/?$'], ['/assets/ProjectsCatalog.js', '/assets/ProjectCard.js']);
     assert.deepEqual(map['^/eventos/?$'], ['/assets/Eventos.js', '/assets/useLazyData.js']);
-    // the comparison page (T17) needs the full data as well, and not the light index
-    assert.deepEqual(map['^/proyectos/comparar/?$'], ['/assets/CompareProjects.js', '/assets/ProjectCard.js', '/assets/projects-data.js']);
+    assert.deepEqual(map['^/proyectos/comparar/?$'], ['/assets/CompareProjects.js', '/assets/ProjectCard.js']);
 });
 
 test('preloadMap skips routes whose chunks are not in the bundle and honors the base path', () => {
     const routes = preloadMap(bundle, '/banco/').map(([pattern]) => pattern);
-    // /proyecto/:id has no page chunk here, but it still needs the full projects data
-    assert.deepEqual(routes, ['^/proyectos/?$', '^/proyecto/', '^/proyectos/comparar/?$', '^/eventos/?$']);
-    assert.deepEqual(Object.fromEntries(preloadMap(bundle, '/'))['^/proyecto/'], ['/assets/projects-data.js']);
+    // /proyecto/:id has no page chunk in this bundle, so it is skipped
+    assert.deepEqual(routes, ['^/proyectos/?$', '^/proyectos/comparar/?$', '^/eventos/?$']);
     assert.ok(preloadMap(bundle, '/banco/')[0][1].every((url) => url.startsWith('/banco/assets/')));
 });
 

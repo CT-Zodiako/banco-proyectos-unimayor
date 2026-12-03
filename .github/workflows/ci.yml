@@ -1,13 +1,13 @@
 # Automatic checks on every push and pull request (any branch), plus a manual "Run workflow" button.
 # Four independent jobs run in parallel:
 #   web        - the project bank (apps/banco-proyectos): lint, unit tests, DOM tests, production build,
-#                a check that the generated src/data/projects-index.js is committed up to date, and a size budget
+#                and a size budget
 #                for the entry chunk of the build.
 #   pipelines  - the Python data pipelines (journal finder and event finder) tests plus the JS data tests that the
 #                weekly workflow (actualizar-datos.yml) also runs. Those JS tests only import pure modules from
 #                src/lib and read committed JSON, so they need no npm install.
 #   ideas-api  - the private ideas API (apps/ideas-api): login rules, sessions, stores and the import logic (node:test).
-#   docker     - builds the production image (Dockerfile) to prove it still builds: npm ci, prebuild and build run
+#   docker     - builds the production image (Dockerfile) to prove it still builds: npm ci and build run
 #                inside the container, exactly as Railway does.
 # The weekly bot commits ("chore(data): ...") do NOT trigger this workflow: they are pushed by actualizar-datos.yml with the
 # default GITHUB_TOKEN (no personal access token), and GitHub does not start workflows for pushes made with that token.
@@ -58,16 +58,8 @@ jobs:
       - name: DOM tests
         run: npm run test:dom
 
-      # "npm run build" runs the prebuild first, which regenerates src/data/projects-index.js.
       - name: Build
         run: npm run build
-
-      - name: Generated projects index is up to date
-        run: |
-          if ! git diff --exit-code -- src/data/projects-index.js; then
-            echo "::error file=apps/banco-proyectos/src/data/projects-index.js::src/data/projects-index.js is out of date. Run 'npm run build:projects-index' in apps/banco-proyectos and commit the result."
-            exit 1
-          fi
 
       - name: Entry chunk size budget
         env:

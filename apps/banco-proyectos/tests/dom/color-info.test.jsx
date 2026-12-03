@@ -15,7 +15,7 @@ import ResultItem from '../../src/components/publicar/ResultItem.jsx';
 import CompareTray from '../../src/components/publicar/CompareTray.jsx';
 import EventCard from '../../src/components/eventos/EventCard.jsx';
 import ProjectCard from '../../src/components/ProjectCard.jsx';
-import { projects } from '../../src/data/projects/index.js';
+import { projects } from '../fixtures/projects.mjs';
 
 const has = (node, ...classes) => classes.every((name) => node.classList.contains(name));
 const toneOf = (node) => [...node.classList].find((name) => /^tn-/.test(name));
@@ -185,7 +185,7 @@ describe('type buttons: Dónde publicar and Ver eventos have their own recogniza
     it('the project slide-over tabs take the hue of their tab and the global search badges the hue of their type', async () => {
         mockDataFetch();
         await renderApp(`/proyecto/${PROJECT_ID}?panel=revistas`);
-        const dialog = await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
+        const dialog = await screen.findByRole('dialog', { name: /Proyecto de prueba 1 de SBC-IoT/ });
         expect(has(within(dialog).getByRole('tab', { name: /^Revistas/ }), 'tab-journals')).toBe(true);
         expect(has(within(dialog).getByRole('tab', { name: /^Eventos/ }), 'tab-events')).toBe(true);
     });
