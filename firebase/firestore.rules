@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Banco de proyectos UNIMAYOR. Clients (the web app) can only:
+//   - register themselves in users/{uid} (institutional Google account, verified email),
+//   - read the two banks («proyectos» = investigación, «patentes») once registered.
+// Nobody writes the banks from a client: they are loaded with the Admin credentials (import scripts).
+// Everything else is closed. Tests: firebase/tests/rules.test.mjs (Firebase emulator).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A signed-in Google account whose verified email is exactly name@unimayor.edu.co (no subdomains, no lookalikes).
+    function institutional() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('[^@]+@unimayor[.]edu[.]co');
+    }
+
+    // Registered = institutional AND already has its own users/{uid} document.
+    function registered() {
+      return institutional() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    match /users/{uid} {
+      allow get: if institutional() && request.auth.uid == uid;
+      allow create: if institutional() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'name', 'createdAt', 'lastLoginAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastLoginAt == request.time;
+      allow update: if institutional() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt', 'name'])
+        && request.resource.data.lastLoginAt == request.time;
+      allow list, delete: if false;
+    }
+
+    match /proyectos/{document=**} {
+      allow read: if registered();
+      allow write: if false;
+    }
+
+    match /patentes/{document=**} {
+      allow read: if registered();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
