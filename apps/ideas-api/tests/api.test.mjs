@@ -26,7 +26,7 @@ async function start({ now = () => 1_700_000_000_000, claims = { good: GOOD } } 
         const cookie = (res.headers.get('set-cookie') || '').split(';')[0];
         return { res, cookie };
     };
-    return { store, call, login, close: () => server.close() };
+    return { store, call, login, port: server.address().port, close: () => server.close() };
 }
 
 test('the ideas are not served without a session', async () => {
@@ -125,5 +125,15 @@ test('a session of a user that was removed from the registry stops working', asy
         const { cookie } = await t.login();
         t.store.removeUser('ana@unimayor.edu.co');
         assert.equal((await t.call('/api/ideas', { cookie })).status, 401);
+    } finally { t.close(); }
+});
+
+test('a malformed JSON body gets a plain JSON 400, never an HTML page or a stack trace', async () => {
+    const t = await start();
+    try {
+        const base = `http://127.0.0.1:${t.port}`;
+        const res = await fetch(`${base}/api/auth/google`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{oops' });
+        assert.equal(res.status, 400);
+        assert.deepEqual(await res.json(), { error: 'bad_request' });
     } finally { t.close(); }
 });

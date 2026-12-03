@@ -64,5 +64,8 @@ export function createApp({ config, verifyToken, store, now = Date.now }) {
     });
 
     app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
+    // Any other failure (e.g. a malformed JSON body) is a plain JSON error: no HTML and no stack trace.
+    // eslint-disable-next-line no-unused-vars
+    app.use((err, req, res, next) => res.status(err.status >= 400 && err.status < 500 ? err.status : 500).json({ error: err.status >= 400 && err.status < 500 ? 'bad_request' : 'server_error' }));
     return app;
 }
