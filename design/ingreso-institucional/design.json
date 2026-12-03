@@ -1,0 +1,9 @@
+{
+  "title": "Ingreso con correo institucional",
+  "brief": "Pantalla de ingreso al Banco de Proyectos (investigación y patentes) con Google restringido a @unimayor.edu.co: amigable, con color, intuitiva, minimalista y profesional. Estados: normal, cuenta no institucional, error.",
+  "artboards": [
+    { "file": "01-panel-dividido.html", "title": "Panel dividido", "tradeoff": "Marca y beneficios a la izquierda, ingreso a la derecha; el más institucional, ocupa más pantalla", "width": 1440, "height": 900 },
+    { "file": "02-tarjeta-centrada.html", "title": "Tarjeta centrada", "tradeoff": "El más minimalista y directo, con pasos en tres líneas; explica menos qué hay dentro", "width": 1440, "height": 900 },
+    { "file": "03-dos-bancos.html", "title": "Dos bancos", "tradeoff": "Muestra lo que se desbloquea (los dos bancos) antes del botón; más contenido, más alto", "width": 1440, "height": 900 }
+  ]
+}

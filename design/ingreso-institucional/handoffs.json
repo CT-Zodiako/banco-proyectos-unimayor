@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-panel-dividido.html",
+  "handoffs": {
+    "01-panel-dividido.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-03T22:36:00.920Z",
+      "startedAt": "2026-12-03T22:36:05.223Z",
+      "implementedAt": "2026-12-03T22:38:32.180Z",
+      "note": "Implementado en RequireInstitutional.jsx; probado en ego-lite: cerrar sesión, pantalla nueva, ingreso con Google y acceso al banco.",
+      "previewUrl": "http://localhost:5173/patentes"
+    }
+  }
+}

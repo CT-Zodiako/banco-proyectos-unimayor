@@ -26,9 +26,9 @@ describe('the private banks need an institutional account', () => {
         globalThis.__loadBank = loadBank;
         await renderApp(url);
         expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
-        expect(screen.getByRole('heading', { level: 2, name: 'Acceso con correo institucional' })).toBeTruthy();
-        expect(screen.getByText(/se registra automáticamente/)).toBeTruthy();
-        await userEvent.click(screen.getByRole('button', { name: 'Ingresar con Google' }));
+        expect(screen.getByRole('heading', { level: 2, name: 'Ingresa con tu correo institucional' })).toBeTruthy();
+        expect(screen.getByText(/se registra sola/)).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: 'Continuar con Google' }));
         expect(signIn).toHaveBeenCalledTimes(1);
         expect(loadBank).not.toHaveBeenCalled();
         expect(screen.queryByText('Nodos sin batería de prueba')).toBeNull();
@@ -45,7 +45,7 @@ describe('the private banks need an institutional account', () => {
         as('denied');
         await renderApp('/patentes');
         expect((await within(screen.getByRole('main')).findByRole('alert')).textContent).toMatch(/@unimayor\.edu\.co/);
-        expect(screen.getByRole('button', { name: 'Ingresar con Google' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Continuar con Google' })).toBeTruthy();
     });
 
     it('a registration failure and a missing Firebase configuration are reported, never silently opened', async () => {
@@ -56,7 +56,7 @@ describe('the private banks need an institutional account', () => {
         as('unconfigured');
         await renderApp('/patentes');
         expect((await within(screen.getByRole('main')).findByRole('alert')).textContent).toMatch(/no está configurado/);
-        expect(screen.queryByRole('button', { name: 'Ingresar con Google' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Continuar con Google' })).toBeNull();
     });
 });
 
@@ -115,8 +115,8 @@ describe('the rest of the app stays public', () => {
         mockDataFetch();
         await renderApp('/eventos');
         expect(await screen.findByRole('heading', { level: 1, name: /eventos/i })).toBeTruthy();
-        expect(screen.queryByText('Acceso con correo institucional')).toBeNull();
-        await waitFor(() => expect(screen.queryByRole('button', { name: 'Ingresar con Google' })).toBeNull());
+        expect(screen.queryByText('Ingresa con tu correo institucional')).toBeNull();
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Continuar con Google' })).toBeNull());
     });
 
     it('the main navigation names the two banks', async () => {
