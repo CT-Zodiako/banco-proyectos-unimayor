@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { m, useReducedMotion } from 'framer-motion';
-import { Check, ChevronDown, Clock, FlaskConical, Layers, Lightbulb, Search, ShieldCheck, SlidersHorizontal, Target, Gauge } from 'lucide-react';
+import { BookOpen, CalendarDays, Check, ChevronDown, Clock, FlaskConical, Layers, Lightbulb, Search, ShieldCheck, SlidersHorizontal, Target, Gauge } from 'lucide-react';
 import { LevelDots } from '../components/ProjectCard';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { bankLoader } from '../lib/auth';
 import { BANKS } from '../lib/banks';
 import { paginate } from '../lib/catalog';
+import { eventsForProjectUrl, wherePublishUrl } from '../lib/links';
 import {
     DEFAULT_SORT, PRIORITIES, SORTS, SOURCES, countBy, field, filterPatents, priorityRank, problemOf, sortPatents,
 } from '../lib/patentes';
@@ -94,7 +95,19 @@ export const PatentCard = ({ item }) => {
                     )}
                 </ul>
                 <div className="flex flex-wrap gap-2">
-                    <Link to={`/patente/${encodeURIComponent(item.id)}`} className="btn btn-secondary focus-ring">
+                    {item.source === 'linea' && (
+                        <>
+                            <Link to={eventsForProjectUrl(item.id)} className="btn btn-events" data-tip="Congresos y convocatorias afines a este proyecto">
+                                <span className="type-ico" aria-hidden="true"><CalendarDays size={14} /></span>
+                                Ver eventos<span className="sr-only"> del proyecto {item.titulo}</span>
+                            </Link>
+                            <Link to={wherePublishUrl(item.id)} className="btn btn-journals" data-tip="Revistas donde podrías publicar este proyecto">
+                                <span className="type-ico" aria-hidden="true"><BookOpen size={14} /></span>
+                                Dónde publicar<span className="sr-only"> del proyecto {item.titulo}</span>
+                            </Link>
+                        </>
+                    )}
+                    <Link to={`/patente/${encodeURIComponent(item.id)}`} className={`btn focus-ring ${item.source === 'linea' ? 'btn-secondary' : 'btn-primary'}`}>
                         Ver detalle<span className="sr-only"> de {item.titulo}</span>
                     </Link>
                 </div>

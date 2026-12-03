@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
     BadgeCheck, ChevronLeft, Clock, DollarSign, FlaskConical, Gauge, Handshake, Layers, Lightbulb, Search, ShieldAlert,
-    ShieldCheck, Target, Wallet, BookOpen, Microscope, Cpu, Code, Sparkles,
+    ShieldCheck, Target, Wallet, BookOpen, CalendarDays, Microscope, Cpu, Code, Sparkles,
 } from 'lucide-react';
 import PageSkeleton from '../components/PageSkeleton';
 import { LoadError } from '../components/proyecto-panel/PanelParts';
 import { LevelDots } from '../components/ProjectCard';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { bankLoader } from '../lib/auth';
+import { eventsForProjectUrl, wherePublishUrl } from '../lib/links';
 import { SOURCES, field, priorityRank } from '../lib/patentes';
 
 // Long-text sections, in reading order: [title, help, icon, spreadsheet columns that may hold it].
@@ -29,6 +30,9 @@ const SECTIONS = [
     ['Palabras clave para buscar anterioridades', 'Para revisar si ya existe algo igual.', Search, ['Palabras clave para búsqueda de anterioridades', 'Palabras clave de búsqueda']],
     ['Qué publicar después de presentar', 'Publicaciones posibles tras radicar la solicitud.', BookOpen, ['Qué publicar después de presentar', 'Publicar después de radicar']],
 ];
+
+// Same tints as the project page: hardware like «Dónde publicar» (teal), software like «Eventos» (purple).
+const TONES = { Hardware: 'tech-table tn-journals', Software: 'tech-table tn-events' };
 
 const SectionHeading = ({ id, Icon, title, help }) => (
     <div className="mb-3">
@@ -77,15 +81,27 @@ const PatentDetail = () => {
         ['Riesgo', field(item, 'Riesgo'), ShieldAlert, 'Nivel de riesgo'],
     ].filter(([, value]) => value);
     const problem = field(item, 'Problema', 'Problema científico');
-    const sections = SECTIONS.map(([title, help, Icon, keys], i) => ({ title, help, Icon, text: field(item, ...keys), key: i })).filter((s) => s.text);
+    const sections = SECTIONS.map(([title, help, Icon, keys], i) => ({ title, help, Icon, text: field(item, ...keys), key: i, tone: TONES[title] })).filter((s) => s.text);
 
     return (
         <div className="py-8 px-4 max-w-5xl mx-auto space-y-8 pb-20">
-            <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <Link to="/patentes" className="btn btn-tertiary btn-lg -ml-2 !text-gray-700 hover:!text-institutional-blue">
                     <ChevronLeft size={20} aria-hidden="true" />
                     Volver a la lista
                 </Link>
+                {item.source === 'linea' && (
+                    <div className="flex flex-wrap gap-2">
+                        <Link to={eventsForProjectUrl(item.id)} className="btn btn-events btn-lg !whitespace-normal text-center" data-tip="Congresos y convocatorias afines a este proyecto">
+                            <span className="type-ico" aria-hidden="true"><CalendarDays size={16} /></span>
+                            ¿A qué eventos ir?
+                        </Link>
+                        <Link to={wherePublishUrl(item.id)} className="btn btn-journals btn-lg !whitespace-normal text-center" data-tip="Revistas donde podrías publicar este proyecto">
+                            <span className="type-ico" aria-hidden="true"><BookOpen size={16} /></span>
+                            ¿Dónde publicar este proyecto?
+                        </Link>
+                    </div>
+                )}
             </div>
 
             <div className="space-y-4">
@@ -134,9 +150,27 @@ const PatentDetail = () => {
                 ))}
             </ul>
 
+            {item.source === 'linea' && (
+                <div role="group" aria-label="Oportunidades para este proyecto" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {[
+                        ['tn-journals', 'btn btn-journals', 'Dónde publicar', BookOpen, 'Revistas de acceso abierto sin cobro a autores, ordenadas por su afinidad con este proyecto. Datos de DOAJ y SCImago.', 'Ver las revistas', wherePublishUrl(item.id)],
+                        ['tn-events', 'btn btn-events', 'A qué eventos ir', CalendarDays, 'Congresos con convocatoria para presentar el proyecto y eventos para asistir, ordenados por afinidad.', 'Ver los eventos', eventsForProjectUrl(item.id)],
+                    ].map(([tone, button, title, Icon, text, open, to]) => (
+                        <section key={title} aria-label={title} className={`${tone} hue-card bg-white border border-gray-100 rounded-2xl shadow-sm px-5 py-[18px] grid gap-2.5 content-start`}>
+                            <h2 className="m-0 flex items-center gap-2.5 text-[17px] font-bold text-gray-900">
+                                <span className="type-chip grid h-9 w-9 flex-none place-items-center rounded-full" aria-hidden="true"><Icon size={18} /></span>
+                                {title}
+                            </h2>
+                            <p className="m-0 text-sm text-gray-700">{text}</p>
+                            <div><Link to={to} className={button}><span className="type-ico" aria-hidden="true"><Icon size={14} /></span>{open}</Link></div>
+                        </section>
+                    ))}
+                </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-5 pt-8 border-t border-gray-200">
-                {sections.map(({ title, help, Icon, text, key }) => (
-                    <section key={key} aria-labelledby={`sec-${key}`} className="rounded-2xl border border-gray-200 bg-white shadow-sm p-5 min-w-0">
+                {sections.map(({ title, help, Icon, text, key, tone }) => (
+                    <section key={key} aria-labelledby={`sec-${key}`} className={`rounded-2xl border ${tone ?? 'border-gray-200 bg-white'} shadow-sm p-5 min-w-0`}>
                         <SectionHeading id={`sec-${key}`} Icon={Icon} title={title} help={help} />
                         <p className="text-[15px] text-gray-800 leading-relaxed whitespace-pre-line break-words">{text}</p>
                     </section>
