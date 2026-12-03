@@ -74,7 +74,7 @@ Adding a filter means adding its param in the file above and keeping the existin
 [`vite.config.js`](apps/banco-proyectos/vite.config.js) does two more things: `manualChunks` gives `react`, `router`, `motion` and `icons` their own
 long-lived vendor chunks and splits the project data (below); a `route-preload` plugin writes a small script into `index.html` that adds
 `<link rel="modulepreload">` for the chunks of `ROUTE_PRELOADS` according to `location.pathname`, so a shared link does not wait for the entry to find its chunks.
-A new page goes in `routeChunks.js`, `App.jsx` and `ROUTE_PRELOADS`.
+A new page goes in `routeChunks.js`, `App.jsx` and `ROUTE_PRELOADS` (exported by `vite.config.js`).
 
 **Two project datasets.**
 
