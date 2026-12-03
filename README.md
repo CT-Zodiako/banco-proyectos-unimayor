@@ -11,11 +11,13 @@ https://banco-proyectos-unimayor-production.up.railway.app
 |---|---|---|---|
 | Web app (project bank) | [`apps/banco-proyectos`](apps/banco-proyectos) | Catalog, project pages, comparison, journal finder, event finder, saved opportunities, global search | React 18, Vite 5, Tailwind 3, React Router 6 |
 | Journal data | [`pipelines/donde-publicar`](pipelines/donde-publicar) | Indexed (SCImago Q1–Q4), no-APC, free-to-read (DOAJ) journals matched to each project | Python 3 (generates `publicar-data.json` and `publicar-catalog.json`) |
+| Private ideas API | [`apps/ideas-api`](apps/ideas-api) | Google login restricted to `@unimayor.edu.co` and the private idea bank (patent-sensitive, never in this repo) | Node 22, Express, Postgres |
 | Event data | [`pipelines/eventos`](pipelines/eventos) | Calls for papers and events to attend (WikiCFP, ccf-deadlines, Devpost and a manual file of local events) | Python 3 (generates `eventos.json`) |
 
 The pipelines only generate JSON into `apps/banco-proyectos/public/data`; that JSON is committed, so deploying needs no Python.
 
 ```text
+apps/ideas-api/         the private ideas API: src/, tests/, scripts/ (import tools)
 apps/banco-proyectos/   the web app: src/ (pages, components, lib, data), tests/, scripts/, public/data/
 pipelines/              donde-publicar/ and eventos/: pipeline/ code, tests/, data/ inputs, README.md each
 .github/workflows/      ci.yml (checks) and actualizar-datos.yml (weekly data refresh)
@@ -36,6 +38,7 @@ sources/                original documents of the project bank (not used by the 
 | `/eventos` | Event finder: type selector (all / convocatorias / para asistir), topic, modality, Colombia, text, city, date range (dd/mm/aaaa), sort, «show more», comparison of up to 3 events; with a project selected, ranked by affinity |
 | `/donde-publicar` | Journal finder: tabs «Revistas del proyecto» / «Catálogo completo» / «Cómo leer esta página», list and table views, filters (quartile, fit, affinity, weeks, language, region, SJR, h-index, review type, CC BY), journal comparison tray in table view |
 | `/oportunidades` | «Mis oportunidades»: events and journals saved from cards, summary by status (toggle filters), toolbar (type, search, sort, list or board), calendar files, JSON backup |
+| `/ideas` | «Banco de ideas»: private section. Login with an `@unimayor.edu.co` Google account (first login registers the user); then search, filter and read the ideas and research lines. Everything else is public |
 | `/acerca`, `/contacto` | Static pages; any other address shows «Página no encontrada» |
 
 The old `/donde-publicar/index.html?p=<id>` and `/eventos/index.html?p=<id>` still work: the router redirects them to the new routes.
@@ -161,6 +164,35 @@ Optional hardening: enable «Wait for CI» in the Railway service settings so a 
 The [`Actualizar revistas y eventos`](.github/workflows/actualizar-datos.yml) workflow refreshes the data every Monday at 09:00 UTC (04:00 in Colombia); its
 `chore(data): …` commit to `master` makes Railway redeploy. **To run it by hand:** GitHub → *Actions* → *Actualizar revistas y eventos* → *Run workflow* (`workflow_dispatch`),
 and pick `master`: the run checks out and pushes to the branch you pick.
+
+## Private Banco de ideas (`/ideas`)
+
+The idea bank (the 115 laboratory ideas and the 286 research lines) is patent-sensitive and this repository is public, so **none of its
+content lives here**: not in the code, not in `public/`, not in the bundle, not in git history. It sits in Postgres and
+`apps/ideas-api` returns it only to a valid session.
+
+How access works: the page draws the Google button; Google returns a signed ID token; the API verifies it (signature, expiry, audience)
+and accepts it only if the `hd` claim **and** the verified email are `@unimayor.edu.co` (the browser is never trusted for this check).
+On the first valid login the user is registered (`users` table). The session is a signed, `HttpOnly`, `SameSite=Lax`, `Secure` cookie
+(8 hours) and every `/api` answer is `no-store`. In production the API runs in the same container as Nginx (`deploy/start-ideas-api.sh`;
+Nginx proxies `/api/` to it), so there is one Railway service and one origin. Without its variables it simply does not start and the public site is unaffected.
+
+**One-time setup**
+1. Google Cloud → *APIs & Services* → *Credentials* → OAuth client ID, type *Web application*; add the site URL (and `http://localhost:5173`) under *Authorized JavaScript origins*. Copy the client id (it is public, not a secret).
+2. Railway: add a **Postgres** to the project and, in the app service variables, set `DATABASE_URL` (reference the Postgres variable), `GOOGLE_CLIENT_ID`, and `SESSION_SECRET` (at least 32 random characters, e.g. `openssl rand -base64 48`). Optional: `ALLOWED_DOMAIN` (default `unimayor.edu.co`), `SESSION_TTL_SECONDS`.
+3. Load the data **from your own machine** (never CI, never committed). The Excel files stay local:
+
+```bash
+cd apps/ideas-api
+python3 scripts/xlsx_to_json.py ../../ideas-investigacion-laboratorio.xlsx ../../ideas-investigacion-286-proyectos.xlsx ~/ideas-export.json   # refuses to write inside the repo
+DATABASE_URL='<Railway public Postgres URL>' node scripts/import-ideas.mjs ~/ideas-export.json                                           # idempotent: updates by id
+rm ~/ideas-export.json
+```
+
+**Local development**: in `apps/ideas-api` run `INSECURE_COOKIES=1 SESSION_SECRET=<32+ chars> GOOGLE_CLIENT_ID=<id> npm start` (without `DATABASE_URL` it uses an in-memory store with no ideas), then `npm run dev` in `apps/banco-proyectos`: Vite proxies `/api` to port 3000.
+Tests: `npm test` in `apps/ideas-api` (login rules, sessions, stores on pg-mem, import) and the DOM tests of the page in `tests/dom/ideas.test.jsx`.
+
+**Rules to keep**: never commit the Excel files or the JSON export (see the root `.gitignore` note and `odd/tasks/banco-ideas-privado.md`); never loosen the domain check in `apps/ideas-api/src/identity.js`; a login in the browser alone protects nothing, the data must stay behind the API.
 
 ## Railway deployment
 
