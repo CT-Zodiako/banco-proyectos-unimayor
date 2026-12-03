@@ -28,3 +28,8 @@ pipelines/eventos/data/raw/
 # Private research idea bank: patent-sensitive, never publish (the repository is public).
 # Public disclosure would destroy patent novelty; do not remove this rule.
 investigacion/
+
+# Excel exports of the private idea bank (same reason: patent-sensitive, the repository is public).
+ideas-investigacion-*.xlsx
+proyectos-patentes.xlsx
+proyectos-resto.xlsx
