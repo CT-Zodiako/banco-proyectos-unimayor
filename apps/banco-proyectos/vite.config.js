@@ -31,7 +31,7 @@ export const ROUTE_PRELOADS = [
     ['^/eventos/?$', ['Eventos']],
     ['^/donde-publicar/?$', ['DondePublicar']],
     ['^/oportunidades/?$', ['Opportunities']],
-    ['^/ideas/?$', ['Ideas']],
+    ['^/patentes/?$', ['Patentes']],
     ['^/acerca/?$', ['About']],
     ['^/contacto/?$', ['Contact']],
 ]

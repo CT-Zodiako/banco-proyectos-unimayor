@@ -8,11 +8,11 @@ import { prefetchRoute } from '../lib/routeChunks';
 // (a project page belongs to "Proyectos"). `tone` adds the hue dot of the two tools (the same teal and purple as their
 // buttons, light enough for the blue bar); the text always stays.
 const ITEMS = [
-    { to: '/proyectos', label: 'Proyectos', match: ['/proyectos', '/proyecto'] },
+    { to: '/proyectos', label: 'Proyectos de investigación', match: ['/proyectos', '/proyecto'] },
+    { to: '/patentes', label: 'Proyectos de patentes', match: ['/patentes'] },
     { to: EVENTS_URL, label: 'Eventos académicos', match: [EVENTS_URL], tone: 'tn-events' },
     { to: PUBLISH_URL, label: 'Dónde publicar', match: [PUBLISH_URL], tone: 'tn-journals' },
     { to: '/oportunidades', label: 'Mis oportunidades', match: ['/oportunidades'] },
-    { to: '/ideas', label: 'Banco de ideas', match: ['/ideas'] },
 ];
 
 const isOn = (pathname, paths) => paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));

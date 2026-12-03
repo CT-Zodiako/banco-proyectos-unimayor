@@ -245,7 +245,7 @@ describe('/proyectos: the selection lives in the URL (cmp) and in the session', 
         const menu = screen.getByRole('navigation', { name: 'Principal' });
         await user.click(within(menu).getByRole('link', { name: 'Mis oportunidades' }));
         await screen.findByRole('heading', { level: 1, name: 'Mis oportunidades' });
-        await user.click(within(menu).getByRole('link', { name: 'Proyectos' }));
+        await user.click(within(menu).getByRole('link', { name: 'Proyectos de investigación' }));
         await screen.findByRole('region', { name: 'Resultados' });
         expect(within(tray()).getByRole('status').textContent).toMatch(/2 de 3/);
         expect(remove('proj_001').getAttribute('aria-pressed')).toBe('true');

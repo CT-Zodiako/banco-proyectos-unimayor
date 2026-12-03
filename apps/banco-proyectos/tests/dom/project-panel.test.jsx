@@ -134,7 +134,7 @@ describe('project slide-over panel: closing', () => {
         await user.click(trigger);
         await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
         // The focus moves into the panel on open.
-        expect(document.activeElement).toBe(screen.getByRole('button', { name: /Cerrar/ }));
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: /Cerrar(?! sesión)/ }));
 
         await user.keyboard('{Escape}');
         await waitFor(() => expect(panel()).toBeNull());
@@ -160,7 +160,7 @@ describe('project slide-over panel: closing', () => {
         const user = userEvent.setup();
         await renderApp(`${PROJECT_URL}?panel=revistas`);
         await screen.findByRole('dialog', { name: /Monitoreo Agrícola Distribuido/ });
-        await user.click(screen.getByRole('button', { name: /Cerrar/ }));
+        await user.click(screen.getByRole('button', { name: /Cerrar(?! sesión)/ }));
         await waitFor(() => expect(panel()).toBeNull());
         expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Ver las revistas aquí' }));
     });

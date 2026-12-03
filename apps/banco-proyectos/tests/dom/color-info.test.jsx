@@ -179,7 +179,7 @@ describe('type buttons: Dónde publicar and Ver eventos have their own recogniza
         expect(events.querySelector('.nav-dot').className).toContain('tn-events');
         expect(publish.querySelector('.nav-dot').className).toContain('tn-journals');
         expect(events.querySelector('.nav-dot').getAttribute('aria-hidden')).toBe('true');
-        expect(within(nav).getByRole('link', { name: 'Proyectos' }).querySelector('.nav-dot')).toBeNull();
+        expect(within(nav).getByRole('link', { name: 'Proyectos de investigación' }).querySelector('.nav-dot')).toBeNull();
     });
 
     it('the project slide-over tabs take the hue of their tab and the global search badges the hue of their type', async () => {

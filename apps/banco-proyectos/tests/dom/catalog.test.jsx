@@ -231,7 +231,7 @@ describe('main navigation', () => {
     it('has a «Proyectos» item to /proyectos, marked as the current page there', async () => {
         await open();
         const nav = screen.getByRole('navigation', { name: 'Principal' });
-        const item = within(nav).getByRole('link', { name: 'Proyectos' });
+        const item = within(nav).getByRole('link', { name: 'Proyectos de investigación' });
         expect(item.getAttribute('href')).toBe('/proyectos');
         expect(item.getAttribute('aria-current')).toBe('page');
         expect(within(nav).getByRole('link', { name: 'Eventos académicos' }).getAttribute('aria-current')).toBeNull();
@@ -250,7 +250,7 @@ describe('main navigation', () => {
         mockDataFetch();
         await renderApp('/proyecto/proj_001');
         await screen.findByRole('heading', { level: 1, name: /Monitoreo Agrícola Distribuido/ });
-        expect(current()).toEqual(['Proyectos']);
+        expect(current()).toEqual(['Proyectos de investigación']);
     });
 
     it('marks Mis oportunidades', async () => {

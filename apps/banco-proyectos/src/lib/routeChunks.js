@@ -18,8 +18,8 @@ export const ROUTE_PAGES = {
     Oportunidades: lazyRoute(() => import('../pages/Opportunities')),
     Eventos: lazyRoute(() => import('../pages/Eventos')),
     DondePublicar: lazyRoute(() => import('../pages/DondePublicar')),
-    // /ideas: the private Banco de ideas (login). Its code is public; its data is not: it comes from /api after login.
-    Ideas: lazyRoute(() => import('../pages/Ideas')),
+    // /patentes: «Proyectos de patentes» (private bank). Its code is public; its data is not: it comes from Firestore after sign-in.
+    Patentes: lazyRoute(() => import('../pages/Patentes')),
 };
 
 const BY_PATH = {
@@ -28,7 +28,7 @@ const BY_PATH = {
     '/oportunidades': ROUTE_PAGES.Oportunidades,
     [EVENTS_URL]: ROUTE_PAGES.Eventos,
     [PUBLISH_URL]: ROUTE_PAGES.DondePublicar,
-    '/ideas': ROUTE_PAGES.Ideas,
+    '/patentes': ROUTE_PAGES.Patentes,
 };
 
 /** Starts downloading the project page and the full data (hover or focus on a project link of the catalog). */

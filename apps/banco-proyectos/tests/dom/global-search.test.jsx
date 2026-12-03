@@ -50,7 +50,7 @@ describe('the button in the navbar', () => {
         expect(button.getAttribute('aria-haspopup')).toBe('dialog');
         expect(button.querySelector('svg')).toBeTruthy();
         const nav = screen.getByRole('navigation', { name: 'Principal' });
-        for (const name of ['Proyectos', 'Eventos académicos', 'Dónde publicar', 'Mis oportunidades']) {
+        for (const name of ['Proyectos de investigación', 'Proyectos de patentes', 'Eventos académicos', 'Dónde publicar', 'Mis oportunidades']) {
             expect(within(nav).getByRole('link', { name })).toBeTruthy();
         }
     });

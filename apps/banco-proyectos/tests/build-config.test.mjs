@@ -63,7 +63,7 @@ test('preloadMap skips routes whose chunks are not in the bundle and honors the 
 });
 
 test('every route pattern is a valid regular expression that matches its own URL', () => {
-    const urls = { '^/proyectos/?$': '/proyectos', '^/proyecto/': '/proyecto/proj_001', '^/proyectos/comparar/?$': '/proyectos/comparar', '^/eventos/?$': '/eventos', '^/donde-publicar/?$': '/donde-publicar', '^/oportunidades/?$': '/oportunidades', '^/ideas/?$': '/ideas', '^/acerca/?$': '/acerca', '^/contacto/?$': '/contacto' };
+    const urls = { '^/proyectos/?$': '/proyectos', '^/proyecto/': '/proyecto/proj_001', '^/proyectos/comparar/?$': '/proyectos/comparar', '^/eventos/?$': '/eventos', '^/donde-publicar/?$': '/donde-publicar', '^/oportunidades/?$': '/oportunidades', '^/patentes/?$': '/patentes', '^/acerca/?$': '/acerca', '^/contacto/?$': '/contacto' };
     assert.deepEqual(ROUTE_PRELOADS.map(([pattern]) => pattern), Object.keys(urls));
     for (const [pattern] of ROUTE_PRELOADS) assert.ok(new RegExp(pattern).test(urls[pattern]), pattern);
     assert.equal(new RegExp('^/proyectos/?$').test('/proyecto/proj_001'), false);

@@ -74,7 +74,7 @@ describe('Esc while the search chunk downloads', () => {
 
     it('after «/»: no dialog ever opens and the focus does not jump to the button', async () => {
         const user = await openApp();
-        const link = screen.getByRole('link', { name: 'Proyectos' });
+        const link = screen.getByRole('link', { name: 'Proyectos de investigación' });
         link.focus();
         fireEvent.keyDown(document, { key: '/' });
         await waitFor(() => expect(requested).toBe(1));

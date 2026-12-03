@@ -1,0 +1,128 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { mockDataFetch, renderApp } from './helpers.jsx';
+
+const PATENTES = [
+    { id: 'SBC-1', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Nodos sin batería de prueba', proteccion: 'Patente de invención', data: { Puntaje: 80, 'Qué se podría proteger': 'Un circuito secreto' } },
+    { id: 'proj_001', source: 'linea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Línea de monitoreo de prueba', proteccion: 'Modelo de utilidad', data: { Puntaje: 60 } },
+];
+const USER = { uid: 'u1', email: 'ana@unimayor.edu.co', name: 'Ana Pérez', photo: null };
+const as = (status) => { globalThis.__authState = { status, user: status === 'ready' ? USER : null }; };
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('the private banks need an institutional account', () => {
+    it.each([
+        ['/proyectos', 'Proyectos de investigación'],
+        ['/proyectos/comparar?ids=proj_001,proj_002', 'Proyectos de investigación'],
+        ['/proyecto/proj_001', 'Proyectos de investigación'],
+        ['/patentes', 'Proyectos de patentes'],
+    ])('%s without a session only offers the institutional sign-in', async (url, title) => {
+        as('anon');
+        const signIn = vi.fn();
+        globalThis.__signIn = signIn;
+        const loadBank = vi.fn(() => Promise.resolve(PATENTES));
+        globalThis.__loadBank = loadBank;
+        await renderApp(url);
+        expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
+        expect(screen.getByRole('heading', { level: 2, name: 'Acceso con correo institucional' })).toBeTruthy();
+        expect(screen.getByText(/se registra automáticamente/)).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: 'Ingresar con Google' }));
+        expect(signIn).toHaveBeenCalledTimes(1);
+        expect(loadBank).not.toHaveBeenCalled();
+        expect(screen.queryByText('Nodos sin batería de prueba')).toBeNull();
+        expect(screen.queryByRole('searchbox')).toBeNull();
+    });
+
+    it('shows a loading state while the session is being checked', async () => {
+        as('loading');
+        await renderApp('/patentes');
+        expect((await within(screen.getByRole('main')).findByRole('status')).textContent).toMatch(/Verificando/);
+    });
+
+    it('an account that is not @unimayor.edu.co gets a clear message', async () => {
+        as('denied');
+        await renderApp('/patentes');
+        expect((await within(screen.getByRole('main')).findByRole('alert')).textContent).toMatch(/@unimayor\.edu\.co/);
+        expect(screen.getByRole('button', { name: 'Ingresar con Google' })).toBeTruthy();
+    });
+
+    it('a registration failure and a missing Firebase configuration are reported, never silently opened', async () => {
+        as('error');
+        const first = await renderApp('/patentes');
+        expect((await within(screen.getByRole('main')).findByRole('alert')).textContent).toMatch(/No se pudo/);
+        first.unmount();
+        as('unconfigured');
+        await renderApp('/patentes');
+        expect((await within(screen.getByRole('main')).findByRole('alert')).textContent).toMatch(/no está configurado/);
+        expect(screen.queryByRole('button', { name: 'Ingresar con Google' })).toBeNull();
+    });
+});
+
+describe('after registering', () => {
+    it('/patentes lists the patent bank from Firestore, with search, filter and detail', async () => {
+        as('ready');
+        globalThis.__loadBank = vi.fn(() => Promise.resolve(PATENTES));
+        await renderApp('/patentes');
+        expect(await screen.findByText('Nodos sin batería de prueba')).toBeTruthy();
+        expect(globalThis.__loadBank).toHaveBeenCalledWith('patentes');
+        expect(screen.getByText('Línea de monitoreo de prueba')).toBeTruthy();
+        await userEvent.type(screen.getByRole('searchbox', { name: /Buscar/ }), 'monitoreo');
+        expect(screen.queryByText('Nodos sin batería de prueba')).toBeNull();
+        await userEvent.clear(screen.getByRole('searchbox'));
+        const card = screen.getByText('Nodos sin batería de prueba').closest('article');
+        await userEvent.click(within(card).getByText(/Ver detalle/));
+        expect(within(card).getByText('Un circuito secreto')).toBeTruthy();
+    });
+
+    it('shows who is signed in and signs out', async () => {
+        as('ready');
+        const signOut = vi.fn();
+        globalThis.__signOut = signOut;
+        globalThis.__loadBank = () => Promise.resolve(PATENTES);
+        await renderApp('/patentes');
+        expect(await screen.findByText(/ana@unimayor\.edu\.co/)).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+        expect(signOut).toHaveBeenCalledTimes(1);
+    });
+
+    it('a failed read of the bank is reported with a retry', async () => {
+        as('ready');
+        const load = vi.fn().mockRejectedValueOnce(new Error('permission-denied')).mockResolvedValue(PATENTES);
+        globalThis.__loadBank = load;
+        await renderApp('/patentes');
+        expect((await within(screen.getByRole('main')).findByRole('alert')).textContent).toMatch(/No se pudieron cargar/);
+        await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+        expect(await screen.findByText('Nodos sin batería de prueba')).toBeTruthy();
+    });
+
+    it('/proyectos still shows the catalog, now with the account bar', async () => {
+        as('ready');
+        await renderApp('/proyectos');
+        expect(await screen.findByRole('heading', { level: 1, name: /proyectos/i })).toBeTruthy();
+        expect(screen.getByText(/ana@unimayor\.edu\.co/)).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeTruthy();
+    });
+});
+
+describe('the rest of the app stays public', () => {
+    it('Home and the event finder open without a session', async () => {
+        as('anon');
+        mockDataFetch();
+        await renderApp('/eventos');
+        expect(await screen.findByRole('heading', { level: 1, name: /eventos/i })).toBeTruthy();
+        expect(screen.queryByText('Acceso con correo institucional')).toBeNull();
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Ingresar con Google' })).toBeNull());
+    });
+
+    it('the main navigation names the two banks', async () => {
+        as('anon');
+        mockDataFetch();
+        await renderApp('/eventos');
+        const nav = screen.getByRole('navigation', { name: 'Principal' });
+        expect(within(nav).getByRole('link', { name: 'Proyectos de investigación' }).getAttribute('href')).toBe('/proyectos');
+        expect(within(nav).getByRole('link', { name: 'Proyectos de patentes' }).getAttribute('href')).toBe('/patentes');
+        expect(within(nav).queryByRole('link', { name: /Banco de ideas/ })).toBeNull();
+    });
+});
