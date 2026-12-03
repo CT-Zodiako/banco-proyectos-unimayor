@@ -28,3 +28,8 @@ pipelines/eventos/data/raw/
 # Private research idea bank: patent-sensitive, never publish (the repository is public).
 # Public disclosure would destroy patent novelty; do not remove this rule.
 investigacion/
+
+# Private bank projects: never commit them (they live in Firestore, see odd/tasks/firebase-total.md). A local copy used to run the
+# pipelines by hand goes here:
+pipelines/donde-publicar/data/projects.json
+sources/

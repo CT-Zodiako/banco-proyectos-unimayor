@@ -206,7 +206,7 @@ that project (contract: "Project cross" in `odd/tasks/eventos.md`). The build re
 `apps/banco-proyectos`) and writes the `projects` list of `eventos.json`, sorted by project number:
 
 ```json
-{"id": "proj_001", "title": "Sistema de Monitoreo Agrícola Distribuido con MQTT", "emoji": "🌾",
+{"id": "proj_001", "title": "Proyecto de prueba 1", "emoji": "🌾",
  "area": "SBC-IoT", "level": "Intermedio", "topics": ["IoT"],
  "keywords": ["mqtt", "agriculture", "precision agriculture", "esp32", "raspberry pi", "sensors", "arduino",
               "time series"]}

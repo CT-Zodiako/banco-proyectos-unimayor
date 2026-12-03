@@ -1,7 +1,7 @@
 [
   {
     "id": "proj_112",
-    "titulo": "🛡️ Proyecto 112: Centro de Operaciones de Seguridad (SOC) de Bajo Costo con Wazuh para Pymes del Cauca",
+    "titulo": "🛡️ Proyecto 112: Centro de operaciones de seguridad (SOC) de prueba con Wazuh para Pymes",
     "area": "Ciberseguridad",
     "sector": "Comercio - Pequeñas y medianas empresas",
     "nivel": "Intermedio-Avanzado",
@@ -19,7 +19,7 @@
   },
   {
     "id": "proj_001",
-    "titulo": "🌾 Proyecto 1: Sistema de Monitoreo Agrícola Distribuido con MQTT",
+    "titulo": "🌾 Proyecto 1: Sistema de monitoreo agrícola de prueba con MQTT",
     "area": "SBC-IoT",
     "sector": "Agricultura de precisión y agricultura inteligente",
     "nivel": "Intermedio",
@@ -44,7 +44,7 @@
   },
   {
     "id": "proj_151",
-    "titulo": "🫀 Proyecto 151: Clasificador de Arritmias Cardíacas en ECG de Una Derivación con TinyML sobre ESP32-S3",
+    "titulo": "🫀 Proyecto 151: Clasificador de arritmias de prueba en ECG con TinyML sobre ESP32",
     "area": "Medicina con AIoT",
     "sector": "Medicina - Cardiología",
     "nivel": "Intermedio-Avanzado",
@@ -65,7 +65,7 @@
   },
   {
     "id": "proj_103",
-    "titulo": "🧲 Proyecto 103: Videojuego de Física con Experimentos Reales como Mecánica de Juego para Educación Media",
+    "titulo": "🧲 Proyecto 103: Videojuego de física de prueba con experimentos como mecánica de juego para Educación Media",
     "area": "Desarrollo de Videojuegos",
     "sector": "Educación media - Ciencias naturales",
     "nivel": "Intermedio",

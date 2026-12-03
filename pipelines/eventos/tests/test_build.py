@@ -44,7 +44,8 @@ class OfflineBuildTest(unittest.TestCase):
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             code = build.main(["--offline", "--today", "2026-10-31", "--wikicfp-pages", "1", "--raw", str(self.raw),
                                "--manual", str(self.manual), "--projects", str(self.projects),
-                               "--out", str(self.out), *extra])
+                               "--out", str(self.out),
+                               "--projects-out", str(self.tmp / "private" / "finder-eventos.json"), *extra])
         return code, stdout.getvalue(), stderr.getvalue()
 
     def payload(self):
@@ -66,8 +67,11 @@ class OfflineBuildTest(unittest.TestCase):
             "ccfddl-aaai27", "devpost-31302", "devpost-40002", "wikicfp-199931", "devpost-40001",
             "wikicfp-199932", "manual-cici-2027", "ccfddl-cog27"])
         self.assertEqual(list(payload), ["generated", "sources", "topics", "events", "projects"])
-        self.assertEqual([p["id"] for p in payload["projects"]], ["proj_001", "proj_103", "proj_112", "proj_151"])
-        self.assertEqual(payload["projects"][0]["topics"], ["IoT"])
+        # the public file never carries the private projects; their profiles go to the private file
+        self.assertEqual(payload["projects"], [])
+        private = json.loads((self.tmp / "private" / "finder-eventos.json").read_text(encoding="utf-8"))
+        self.assertEqual([p["id"] for p in private], ["proj_001", "proj_103", "proj_112", "proj_151"])
+        self.assertEqual(private[0]["topics"], ["IoT"])
 
     def test_marker_duplicates_and_odd_titles_are_cleaned_before_writing(self):
         self.cache()

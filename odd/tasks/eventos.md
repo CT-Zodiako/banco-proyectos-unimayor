@@ -63,7 +63,7 @@ Each event:
 `window.EVENTOS.projects` lists every bank project:
 
 ```json
-{"id": "proj_001", "title": "Sistema de Monitoreo Agrícola Distribuido con MQTT", "emoji": "🌾",
+{"id": "proj_001", "title": "Proyecto de prueba 1", "emoji": "🌾",
  "area": "SBC-IoT", "level": "Intermedio", "topics": ["IoT", "Sistemas Ciberfísicos"],
  "keywords": ["mqtt", "agricultura", "raspberry pi", "esp32", "sensores"]}
 ```

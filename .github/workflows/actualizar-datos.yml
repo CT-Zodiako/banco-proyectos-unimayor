@@ -36,10 +36,6 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Export the bank projects
-        working-directory: apps/banco-proyectos
-        run: node scripts/export-projects.mjs ../../pipelines/donde-publicar/data/projects.json
-
       - name: Journals (DOAJ + SCImago in the repository)
         id: revistas
         continue-on-error: true
@@ -76,7 +72,7 @@ jobs:
 
       - name: Commit and push the refreshed data
         run: |
-          git add pipelines/donde-publicar/data/projects.json apps/banco-proyectos/public/data/publicar-data.json apps/banco-proyectos/public/data/publicar-catalog.json apps/banco-proyectos/public/data/eventos.json
+          git add apps/banco-proyectos/public/data/publicar-data.json apps/banco-proyectos/public/data/publicar-catalog.json apps/banco-proyectos/public/data/eventos.json
           if git diff --cached --quiet; then
             echo "No data changed."
             exit 0
