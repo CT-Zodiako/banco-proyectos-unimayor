@@ -35,3 +35,19 @@ test('counts and priority ranks', () => {
     assert.equal(priorityRank('Alta'), 3);
     assert.equal(priorityRank('x'), 0);
 });
+
+import { buildEmojiResolver, labelOf } from '../src/lib/patentes.js';
+
+test('emoji: a line takes its project emoji, an idea the most common one of its area, else a bulb', () => {
+    const index = [
+        { id: 'proj_001', titulo: '🌾 Proyecto 1: Uno', area: 'AIoT' },
+        { id: 'proj_002', titulo: '🌿 Proyecto 2: Dos', area: 'AIoT' },
+        { id: 'proj_003', titulo: '🌿 Proyecto 3: Tres', area: 'AIoT' },
+    ];
+    const emoji = buildEmojiResolver(index);
+    assert.equal(emoji({ id: 'proj_001', area: 'AIoT' }), '🌾');
+    assert.equal(emoji({ id: 'SBC-1', area: 'AIoT' }), '🌿');
+    assert.equal(emoji({ id: 'SBC-2', area: 'Otra' }), '💡');
+    assert.equal(labelOf({ id: 'proj_002', source: 'linea' }, index), 'Proyecto 2');
+    assert.equal(labelOf({ id: 'SBC-1', source: 'idea' }, index), 'Idea SBC-1');
+});

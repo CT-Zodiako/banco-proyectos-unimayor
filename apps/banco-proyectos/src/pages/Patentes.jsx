@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { m, useReducedMotion } from 'framer-motion';
-import { BookOpen, CalendarDays, Check, ChevronDown, Clock, FlaskConical, Layers, Lightbulb, Search, ShieldCheck, SlidersHorizontal, Target, Gauge } from 'lucide-react';
+import { BookOpen, CalendarDays, Check, ChevronDown, Clock, Layers, Search, ShieldCheck, SlidersHorizontal, Target, Gauge } from 'lucide-react';
 import { LevelDots } from '../components/ProjectCard';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { useProjectsIndex } from '../hooks/useProjects';
 import { bankLoader } from '../lib/auth';
 import { BANKS } from '../lib/banks';
 import { paginate } from '../lib/catalog';
 import { eventsForProjectUrl, wherePublishUrl } from '../lib/links';
 import {
-    DEFAULT_SORT, PRIORITIES, SORTS, SOURCES, countBy, field, filterPatents, priorityRank, problemOf, sortPatents,
+    DEFAULT_SORT, PRIORITIES, buildEmojiResolver, labelOf, SORTS, SOURCES, countBy, field, filterPatents, priorityRank, problemOf, sortPatents,
 } from '../lib/patentes';
 
 const PAGE_SIZE = 12;
@@ -20,12 +21,11 @@ const pageWindow = (page, pages) => {
     return sorted.flatMap((n, i) => (i > 0 && n - sorted[i - 1] > 1 ? ['…', n] : [n]));
 };
 
-export const PatentCard = ({ item }) => {
+export const PatentCard = ({ item, emoji, label }) => {
     const reduceMotion = useReducedMotion();
     const titleId = `patent-title-${item.id}`;
     const priority = field(item, 'Prioridad');
     const duration = field(item, 'Duración (meses)');
-    const Icon = item.source === 'idea' ? Lightbulb : FlaskConical;
     return (
         <m.article
             aria-labelledby={titleId}
@@ -35,11 +35,11 @@ export const PatentCard = ({ item }) => {
             className="bg-white rounded-2xl border border-gray-200 hover:border-sem-area-line shadow-sm hover:shadow-xl transition-shadow duration-300 p-5 flex flex-col gap-3.5"
         >
             <div className="flex gap-3.5">
-                <div className="w-[52px] h-[52px] bg-blue-50 rounded-2xl flex items-center justify-center text-institutional-blue flex-shrink-0" aria-hidden="true">
-                    <Icon size={26} />
+                <div className="w-[52px] h-[52px] bg-blue-50 rounded-2xl flex items-center justify-center text-[26px] flex-shrink-0" aria-hidden="true">
+                    {emoji}
                 </div>
                 <div className="min-w-0">
-                    <p className="text-[12.5px] font-semibold text-sem-text-2">{item.id} · {SOURCES[item.source] ?? item.source}</p>
+                    <p className="text-[12.5px] font-semibold text-sem-text-2">{label}</p>
                     <h3 id={titleId} className="mt-px text-[18px] leading-[1.3] font-bold text-gray-900 line-clamp-3">
                         <Link to={`/patente/${encodeURIComponent(item.id)}`} className="hover:text-institutional-blue hover:underline hover:underline-offset-[3px] focus-ring rounded">
                             {item.titulo}
@@ -173,6 +173,8 @@ const Patentes = () => {
         headingRef.current?.focus({ preventScroll: true });
     };
 
+    const { projects: index } = useProjectsIndex();
+    const emojiOf = useMemo(() => buildEmojiResolver(index), [index]);
     const all = useMemo(() => items ?? [], [items]);
     const filtered = useMemo(
         () => sortPatents(filterPatents(all, { query, sources, protections, priorities, areas }), sort),
@@ -321,7 +323,7 @@ const Patentes = () => {
 
                             {pageItems.length > 0 ? (
                                 <div className="grid grid-cols-1 min-[1101px]:grid-cols-2 min-[1700px]:grid-cols-3 gap-5">
-                                    {pageItems.map((item) => <PatentCard key={item.id} item={item} />)}
+                                    {pageItems.map((item) => <PatentCard key={item.id} item={item} emoji={emojiOf(item)} label={labelOf(item, index)} />)}
                                 </div>
                             ) : (
                                 <div className="py-16 text-center border border-dashed border-sem-control-line rounded-2xl bg-white">

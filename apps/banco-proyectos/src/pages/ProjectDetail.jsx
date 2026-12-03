@@ -5,6 +5,7 @@ import {
     Target, ListChecks,
     Globe, BookOpen, CalendarDays, Code, Scale
 } from 'lucide-react';
+import { PatentSections, StatTiles } from '../components/PatentInfo';
 import OpportunityCards from '../components/proyecto-panel/OpportunityCards';
 import PageSkeleton from '../components/PageSkeleton';
 import { DialogLoader } from '../components/RouteLoader';
@@ -41,7 +42,8 @@ const TECH_TABLE_WRAP = 'tech-table overflow-x-auto rounded-xl border shadow-sm 
 const TECH_TABLE_HEAD = 'tech-table-head border-b text-xs font-extrabold uppercase tracking-wider text-gray-900';
 const TECH_TABLE_ROW = 'tech-table-row transition-colors';
 
-const ProjectDetail = () => {
+// `patent` (optional): the patent-bank item of this project; it adds its patent data and goes back to /patentes.
+const ProjectDetail = ({ patent = null }) => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { projects, loading, error, retry } = useProjects();
@@ -85,7 +87,7 @@ const ProjectDetail = () => {
     return (
         <div className="py-8 px-4 max-w-5xl mx-auto space-y-8 pb-20">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <Link to={savedCatalogUrl()} className="btn btn-tertiary btn-lg -ml-2 !text-gray-700 hover:!text-institutional-blue">
+                <Link to={patent ? '/patentes' : savedCatalogUrl()} className="btn btn-tertiary btn-lg -ml-2 !text-gray-700 hover:!text-institutional-blue">
                     <ChevronLeft size={20} aria-hidden="true" />
                     Volver a la lista
                 </Link>
@@ -107,7 +109,7 @@ const ProjectDetail = () => {
                         <span className="type-ico" aria-hidden="true"><BookOpen size={16} /></span>
                         ¿Dónde publicar este proyecto?
                     </Link>
-                    <span className="inline-flex" data-tip={compareFull ? FULL_MESSAGE : 'Elige otros proyectos y ponlos lado a lado'}>
+                    {!patent && <span className="inline-flex" data-tip={compareFull ? FULL_MESSAGE : 'Elige otros proyectos y ponlos lado a lado'}>
                         <button
                             type="button"
                             onClick={compareWithOthers}
@@ -118,8 +120,8 @@ const ProjectDetail = () => {
                             <Scale size={18} aria-hidden="true" />
                             Comparar con otros
                         </button>
-                    </span>
-                    {compareFull && <p id="compare-full-note" className="sr-only">{FULL_MESSAGE}</p>}
+                    </span>}
+                    {compareFull && !patent && <p id="compare-full-note" className="sr-only">{FULL_MESSAGE}</p>}
                 </div>
             </div>
 
@@ -195,6 +197,17 @@ const ProjectDetail = () => {
             </ul>
 
             <OpportunityCards projectId={project.id} openTab={panel.tab} onOpen={panel.open} />
+
+            {patent && (
+                <section aria-labelledby="sec-patente" className="space-y-5 rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50/60 via-white to-purple-50/40 p-5 md:p-6">
+                    <div>
+                        <h2 id="sec-patente" className="text-xl font-extrabold text-gray-900 flex items-center gap-2">🔐 Potencial de patente</h2>
+                        <p className="mt-1 text-[13.5px] text-sem-text-2">Protección sugerida: <b className="text-gray-900">{patent.proteccion}</b>. Información reservada para la comunidad institucional.</p>
+                    </div>
+                    <StatTiles item={patent} />
+                    <PatentSections item={patent} />
+                </section>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-gray-200">
                 {/* Left Column - Tech details */}

@@ -49,3 +49,31 @@ export const countBy = (items, pick) => {
     }
     return counts;
 };
+
+// Emoji of each item, like the project bank: a line takes the emoji of its project; an idea takes the most common
+// emoji of the projects of its area (or a bulb). `index` is the light projects index ({ id, titulo, area }).
+export const buildEmojiResolver = (index = []) => {
+    const emojiOf = (titulo) => {
+        const first = String(titulo ?? '').trim().split(' ')[0];
+        return first && first.length <= 4 ? first : '';
+    };
+    const byId = new Map();
+    const perArea = new Map();
+    for (const project of index) {
+        const emoji = emojiOf(project.titulo);
+        if (!emoji) continue;
+        byId.set(project.id, emoji);
+        const counts = perArea.get(project.area) ?? new Map();
+        counts.set(emoji, (counts.get(emoji) ?? 0) + 1);
+        perArea.set(project.area, counts);
+    }
+    const byArea = (area) => [...(perArea.get(area) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0];
+    return (item) => byId.get(item.id) ?? byArea(item.area) ?? '💡';
+};
+
+// «Proyecto 12» for a line (its project number), «Idea SBC-1» for an idea.
+export const labelOf = (item, index = []) => {
+    if (item.source !== 'linea') return `Idea ${item.id}`;
+    const number = String(index.find((p) => p.id === item.id)?.titulo ?? '').match(/Proyecto\s+(\d+)/)?.[1];
+    return number ? `Proyecto ${number}` : item.id;
+};

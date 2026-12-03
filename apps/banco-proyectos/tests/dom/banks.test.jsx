@@ -73,7 +73,7 @@ describe('after registering', () => {
         await userEvent.clear(screen.getByRole('searchbox'));
         const card = screen.getByText('Nodos sin batería de prueba').closest('article');
         await userEvent.click(within(card).getByRole('link', { name: /Ver detalle/ }));
-        expect(await screen.findByRole('heading', { level: 1, name: 'Nodos sin batería de prueba' })).toBeTruthy();
+        expect(await screen.findByRole('heading', { level: 1, name: /Nodos sin batería de prueba/ })).toBeTruthy();
         expect(screen.getByText('Un circuito secreto')).toBeTruthy();
         await userEvent.click(screen.getByRole('link', { name: /Volver a la lista/ }));
         expect(await screen.findByText('Línea de monitoreo de prueba')).toBeTruthy();
