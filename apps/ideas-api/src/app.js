@@ -32,6 +32,9 @@ export function createApp({ config, verifyToken, store, now = Date.now }) {
         return next();
     };
 
+    // Public on purpose: the Google client id is not a secret and the page needs it to draw the login button.
+    app.get('/api/auth/config', (req, res) => res.json({ googleClientId: config.googleClientId, allowedDomain: config.allowedDomain }));
+
     app.post('/api/auth/google', async (req, res) => {
         const credential = req.body?.credential;
         if (typeof credential !== 'string' || !credential) return res.status(400).json({ error: 'credential_required' });

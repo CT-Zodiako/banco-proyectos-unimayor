@@ -137,3 +137,12 @@ test('a malformed JSON body gets a plain JSON 400, never an HTML page or a stack
         assert.deepEqual(await res.json(), { error: 'bad_request' });
     } finally { t.close(); }
 });
+
+test('the public auth config exposes only the Google client id and the allowed domain', async () => {
+    const t = await start();
+    try {
+        const res = await t.call('/api/auth/config');
+        assert.equal(res.status, 200);
+        assert.deepEqual(await res.json(), { googleClientId: 'cid', allowedDomain: 'unimayor.edu.co' });
+    } finally { t.close(); }
+});
