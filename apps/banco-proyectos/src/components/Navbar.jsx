@@ -12,6 +12,7 @@ const ITEMS = [
     { to: EVENTS_URL, label: 'Eventos académicos', match: [EVENTS_URL], tone: 'tn-events' },
     { to: PUBLISH_URL, label: 'Dónde publicar', match: [PUBLISH_URL], tone: 'tn-journals' },
     { to: '/oportunidades', label: 'Mis oportunidades', match: ['/oportunidades'] },
+    { to: '/ideas', label: 'Banco de ideas', match: ['/ideas'] },
 ];
 
 const isOn = (pathname, paths) => paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));

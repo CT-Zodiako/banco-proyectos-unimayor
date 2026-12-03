@@ -15,7 +15,7 @@ import { Mail, Globe, MapPin } from 'lucide-react';
 
 // Every page but Home and the shell of /proyectos (title, summary, loading state; its results are a chunk) is its own chunk (src/lib/routeChunks.js), downloaded when its route opens. The event and journal
 // data (hundreds of KB to a few MB of JSON) is only downloaded when each finder is opened.
-const { Proyecto, Comparar, Acerca, Contacto, Oportunidades, Eventos, DondePublicar } = ROUTE_PAGES;
+const { Proyecto, Comparar, Acerca, Contacto, Oportunidades, Eventos, DondePublicar, Ideas } = ROUTE_PAGES;
 
 // Unknown address: its own title so the tab says it too.
 const NotFound = () => {
@@ -117,6 +117,7 @@ function App() {
                             <Route path="/acerca" element={<RouteLoader what="la página"><Acerca /></RouteLoader>} />
                             <Route path="/contacto" element={<RouteLoader what="la página"><Contacto /></RouteLoader>} />
                             <Route path="/oportunidades" element={<RouteLoader what="sus oportunidades"><Oportunidades /></RouteLoader>} />
+                            <Route path="/ideas" element={<RouteLoader what="el banco de ideas"><Ideas /></RouteLoader>} />
                             <Route path={EVENTS_URL} element={<RouteLoader what="los eventos"><Eventos /></RouteLoader>} />
                             <Route path={LEGACY_EVENTS_PATH} element={<LegacyRedirect to={EVENTS_URL} />} />
                             <Route path={PUBLISH_URL} element={<RouteLoader what="las revistas"><DondePublicar /></RouteLoader>} />

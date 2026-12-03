@@ -10,6 +10,7 @@ const ROUTES = [
     { url: '/proyectos', h1: 'Explorar proyectos' },
     { url: `/proyecto/${PROJECT_ID}`, h1: /Monitoreo Agrícola Distribuido/ },
     { url: '/oportunidades', h1: 'Mis oportunidades' },
+    { url: '/ideas', h1: 'Banco de ideas' },
     { url: '/contacto', h1: 'Contacto' },
     { url: '/acerca', h1: 'Sobre el Banco de Proyectos' },
     { url: '/eventos', h1: /eventos académicos/i },

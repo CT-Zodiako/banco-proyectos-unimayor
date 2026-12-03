@@ -31,6 +31,7 @@ export const ROUTE_PRELOADS = [
     ['^/eventos/?$', ['Eventos']],
     ['^/donde-publicar/?$', ['DondePublicar']],
     ['^/oportunidades/?$', ['Opportunities']],
+    ['^/ideas/?$', ['Ideas']],
     ['^/acerca/?$', ['About']],
     ['^/contacto/?$', ['Contact']],
 ]
@@ -80,6 +81,8 @@ function routePreload() {
 // https://vitejs.dev/config/
 export default defineConfig({
     plugins: [react(), routePreload()],
+    // Local development: the private ideas API (apps/ideas-api, `npm start` there) answers under /api, like Nginx does in production.
+    server: { proxy: { '/api': 'http://127.0.0.1:3000' } },
     build: {
         rollupOptions: { output: { manualChunks } },
         // The only chunk above 500 kB is projects-data (~1.2 MB of text, ~260 kB gzipped with 286 projects), lazy on purpose: only the

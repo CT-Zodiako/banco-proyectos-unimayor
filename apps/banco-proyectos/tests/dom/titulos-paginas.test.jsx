@@ -21,6 +21,7 @@ describe('document.title per route', () => {
         ['/proyectos', /Explorar proyectos/, `Explorar proyectos · ${SITE}`],
         ['/proyectos/comparar', /Comparar proyectos/, `Comparar proyectos · ${SITE}`],
         ['/oportunidades', 'Mis oportunidades', `Mis oportunidades · ${SITE}`],
+        ['/ideas', 'Banco de ideas', `Banco de ideas · ${SITE}`],
         ['/acerca', /Sobre el Banco/, `Sobre el Banco · ${SITE}`],
         ['/contacto', 'Contacto', `Contacto · ${SITE}`],
         ['/eventos', /eventos académicos/i, `Eventos académicos · ${SITE}`],
