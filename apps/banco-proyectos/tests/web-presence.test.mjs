@@ -8,7 +8,7 @@ import { DEFAULT_TITLE } from '../src/lib/page-title.js';
 
 const root = new URL('../', import.meta.url);
 const html = readFileSync(new URL('index.html', root), 'utf8');
-const SITE = 'https://banco-proyectos-unimayor-production.up.railway.app';
+const SITE = 'https://proyectos-sbc-iot.web.app';
 
 const tag = (re) => html.match(re)?.[1];
 const meta = (attr, name) => tag(new RegExp(`<meta\\s+${attr}="${name}"\\s+content="([^"]*)"\\s*/?>`));
@@ -90,10 +90,16 @@ test('robots.txt allows everything and has nothing else', () => {
     assert.deepEqual(robots, ['User-agent: *', 'Allow: /']);
 });
 
-test('nginx serves the static files by name (the SPA fallback only catches unknown paths) with their MIME types', () => {
-    const conf = readFileSync(new URL('../../deploy/default.conf.template', root), 'utf8');
-    assert.match(conf, /try_files \$uri \$uri\/ \/index\.html;/);
-    // an existing file wins over the fallback; svg is compressed; mime.types (nginx default) maps png/svg/txt
-    assert.match(conf, /gzip_types[^;]*image\/svg\+xml/);
-    assert.ok(!/location\s*=?\s*\/?(og-image|favicon|robots)/.test(conf), 'no special location swallows the static files');
+test('Firebase Hosting serves the static files by name and falls back to the single page app only for unknown paths', () => {
+    const config = JSON.parse(readFileSync(new URL('../../firebase.json', root), 'utf8'));
+    const hosting = config.hosting;
+    assert.equal(hosting.public, 'apps/banco-proyectos/dist');
+    // Hosting serves an existing file before any rewrite, so a catch-all rewrite to index.html only catches unknown paths
+    assert.deepEqual(hosting.rewrites, [{ source: '**', destination: '/index.html' }]);
+    const header = (source) => hosting.headers.find((h) => h.source === source)?.headers.find((h) => h.key === 'Cache-Control')?.value;
+    assert.match(header('/assets/**'), /immutable/);
+    assert.equal(header('/data/**'), 'no-cache');
+    assert.equal(header('/index.html'), 'no-cache');
+    assert.equal(config.firestore.rules, 'firebase/firestore.rules');
+    assert.equal(JSON.parse(readFileSync(new URL('../../.firebaserc', root), 'utf8')).projects.default, 'proyectos-sbc-iot');
 });

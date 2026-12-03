@@ -202,8 +202,8 @@ goes to `/eventos?p=<project id>`, and the `/eventos` page is unchanged.
 
 The project bank links each project to `/eventos?p=<project id>`, which ranks events by estimated affinity with
 that project (contract: "Project cross" in `odd/tasks/eventos.md`). The build reads the bank projects from
-`../donde-publicar/data/projects.json` (option `--projects`; refresh it with `npm run export:projects` in
-`apps/banco-proyectos`) and writes the `projects` list of `eventos.json`, sorted by project number:
+the PRIVATE `../donde-publicar/data/projects.json` (option `--projects`; a local, git-ignored copy) and writes the project profiles, sorted by
+project number, to `data/private/finder-eventos.json` (option `--projects-out`, not versioned; loaded into Firestore). `eventos.json` keeps `projects: []`. Shape of each profile:
 
 ```json
 {"id": "proj_001", "title": "Proyecto de prueba 1", "emoji": "🌾",
@@ -259,12 +259,12 @@ otherwise the page keeps the previous events. The workflow also runs the page-lo
 To refresh by hand (for example after editing `data/manual-events.json`, or to check a change before pushing):
 
 1. `cd pipelines/eventos`
-2. Update `data/manual-events.json` if there are new local events. If the bank projects changed, run
-   `npm run export:projects` in `apps/banco-proyectos` first.
+2. Update `data/manual-events.json` if there are new local events. If the bank projects changed, refresh your private
+   copy `../donde-publicar/data/projects.json` first (optional: without it no project profiles are written).
 3. `python3 -E -m pipeline.build` (needs network; about 4-5 minutes).
 4. `python3 -I -m unittest discover -s tests -t .`
 5. Open the page (see below) and check a few events.
-6. Commit `apps/banco-proyectos/public/data/eventos.json` (and the manual file) and push to master; Railway redeploys the project bank.
+6. Commit `apps/banco-proyectos/public/data/eventos.json` (and the manual file) and push to master, then deploy Hosting (see the root README).
 
 ## Preview locally
 

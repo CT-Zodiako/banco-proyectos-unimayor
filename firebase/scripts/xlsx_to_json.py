@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Converts the two idea-bank workbooks into the JSON that scripts/import-ideas.mjs loads.
+"""Converts the two idea-bank workbooks into the JSON that firebase/scripts/import-banks.mjs loads.
 
-    python3 scripts/xlsx_to_json.py ideas-investigacion-laboratorio.xlsx ideas-investigacion-286-proyectos.xlsx ~/ideas-export.json
+    python3 firebase/scripts/xlsx_to_json.py ideas-investigacion-laboratorio.xlsx ideas-investigacion-286-proyectos.xlsx ~/ideas-export.json
 
 The output holds patent-sensitive text: it must live OUTSIDE this repository (the script refuses otherwise).
 Needs openpyxl (pip3 install openpyxl). Excel formulas (Puntaje, Prioridad, Presupuesto) are evaluated here.

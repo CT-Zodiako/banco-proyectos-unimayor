@@ -1,7 +1,9 @@
 # Weekly (and on demand) refresh of the journal finder and the event finder. Journals use a fresh DOAJ download
 # and the SCImago CSV versioned in the repository (replaced by hand once a year, see the root README).
 # Each app is rebuilt only after its own tests pass; an app that fails keeps its previous data.
-# Whatever was refreshed is committed to master, which makes Railway redeploy the project bank.
+# Whatever was refreshed is committed to master; deploying it to Firebase Hosting is a separate step (see the README, «Deploy»).
+# Only the PUBLIC parts are refreshed here: the journal catalog and the events. The per-project data is private (Firestore) and is
+# refreshed by hand with the private projects (see pipelines/donde-publicar/README.md).
 # The run is marked as failed (GitHub e-mails the owner) when either app could not be refreshed.
 name: Actualizar revistas y eventos
 

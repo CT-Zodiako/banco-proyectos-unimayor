@@ -1,21 +1,17 @@
 # Automatic checks on every push and pull request (any branch), plus a manual "Run workflow" button.
-# Four independent jobs run in parallel:
+# Three independent jobs run in parallel:
 #   web        - the project bank (apps/banco-proyectos): lint, unit tests, DOM tests, production build,
 #                and a size budget
 #                for the entry chunk of the build.
 #   pipelines  - the Python data pipelines (journal finder and event finder) tests plus the JS data tests that the
 #                weekly workflow (actualizar-datos.yml) also runs. Those JS tests only import pure modules from
 #                src/lib and read committed JSON, so they need no npm install.
-#   ideas-api  - the private ideas API (apps/ideas-api): login rules, sessions, stores and the import logic (node:test).
-#   docker     - builds the production image (Dockerfile) to prove it still builds: npm ci and build run
-#                inside the container, exactly as Railway does.
+#   firebase   - the Firestore rules, the importer and the real Firebase adapter against the local emulators (needs Java).
 # The weekly bot commits ("chore(data): ...") do NOT trigger this workflow: they are pushed by actualizar-datos.yml with the
 # default GITHUB_TOKEN (no personal access token), and GitHub does not start workflows for pushes made with that token.
 # Only the data tests that actualizar-datos.yml runs itself check that refreshed data.
 #
-# IMPORTANT: a push to master also triggers the Railway deploy, and Railway does NOT wait for this workflow:
-# a red CI is a warning, it does not stop a deploy. Optional follow-up: enable "Wait for CI" in the Railway
-# service settings (Settings > Source > Wait for CI) so a deploy only starts when these checks pass.
+# Deploying to Firebase Hosting is a separate, manual step for now (see the README, «Deploy»).
 name: CI
 
 on:
@@ -112,32 +108,38 @@ jobs:
           python3 -I -m unittest discover -s tests -t .
           node --test "../../apps/banco-proyectos/tests/eventos-*.test.mjs"
 
-  ideas-api:
+  firebase:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: apps/ideas-api
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: apps/ideas-api/package-lock.json
 
-      - name: Install dependencies
+      # The Firebase emulators need Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install the app (the emulator integration test imports its sources)
+        working-directory: apps/banco-proyectos
         run: npm ci
 
-      - name: Tests
+      - name: Install the Firebase tooling
+        working-directory: firebase
+        run: npm ci
+
+      - name: Importer unit tests
+        working-directory: firebase
+        run: npm run test:unit
+
+      - name: Firestore rules (emulator)
+        working-directory: firebase
         run: npm test
 
-  docker:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Build the production image
-        run: docker build -t banco-proyectos-ci .
+      - name: Real adapter, session and rules (Auth + Firestore emulators)
+        working-directory: firebase
+        run: npm run test:integration
