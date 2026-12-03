@@ -1,5 +1,6 @@
 import { createAuthSession } from './session';
 import { createBankLoader } from '../banks';
+import { clearPrivateCaches } from '../private-cache';
 import { createFirebaseAdapter } from '../firebase/adapter';
 import { firebaseConfig, isFirebaseConfigured } from '../firebase/config';
 
@@ -18,5 +19,18 @@ const proxy = {
 };
 
 export const authSession = createAuthSession(proxy);
+
 export const bankLoader = createBankLoader(async (name) => (await adapter()).readCollection(name));
+export const readDoc = async (collectionName, id) => (await adapter()).readDoc(collectionName, id);
+export const readCollection = async (name) => (await adapter()).readCollection(name);
+
+// A hint for the public pages (Home, global search): «this browser had a session», so they only start Firebase (a lazy chunk) for
+// visitors who may be signed in. It is not proof of anything: the real check is the Firebase session and the Firestore rules.
+export const SESSION_HINT_KEY = 'banco.session';
+const setHint = (on) => { try { if (on) localStorage.setItem(SESSION_HINT_KEY, '1'); else localStorage.removeItem(SESSION_HINT_KEY); } catch { /* storage unavailable */ } };
+authSession.subscribe(() => {
+    const { status } = authSession.getState();
+    if (status === 'ready') setHint(true);
+    if (status === 'anon' || status === 'denied') { setHint(false); clearPrivateCaches(); bankLoader.reset(); }
+});
 export { isFirebaseConfigured };

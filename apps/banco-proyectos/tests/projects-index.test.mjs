@@ -13,7 +13,8 @@ import {
     sortProjects, splitProjectTitle, topSectorGroups,
 } from '../src/lib/catalog.js';
 import { indexProjects, searchAll } from '../src/lib/globalSearch.js';
-import { createProjectsLoader, loadProjectsIndex, loadedProjectsIndex } from '../src/lib/projects-loader.js';
+import { createProjectsLoader, loadProjectsIndex, loadedProjectsIndex, setProjectsSource } from '../src/lib/projects-loader.js';
+import { localProjectsSource } from './helpers/local-projects-source.mjs';
 
 const FILE = new URL('../src/data/projects-index.js', import.meta.url);
 const ids = (list) => list.map((project) => project.id);
@@ -119,6 +120,7 @@ test('the global search finds the same projects, in the same order, from the ind
 });
 
 test('the index loader serves the committed index on demand and shares one download', async () => {
+    setProjectsSource(localProjectsSource);
     assert.equal(loadedProjectsIndex(), null);
     const [first, second] = await Promise.all([loadProjectsIndex(), loadProjectsIndex()]);
     assert.equal(first, second);

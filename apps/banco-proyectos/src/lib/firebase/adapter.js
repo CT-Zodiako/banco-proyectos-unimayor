@@ -34,6 +34,10 @@ export async function createFirebaseAdapter(config, emulator) {
             email, name, createdAt: store.serverTimestamp(), lastLoginAt: store.serverTimestamp(),
         }),
         touchUserDoc: (uid) => store.updateDoc(userRef(uid), { lastLoginAt: store.serverTimestamp() }),
+        readDoc: async (collectionName, id) => {
+            const snap = await store.getDoc(store.doc(db, collectionName, id));
+            return snap.exists() ? snap.data() : null;
+        },
         readCollection: async (name) => (await store.getDocs(store.collection(db, name))).docs.map((d) => ({ id: d.id, ...d.data() })),
     };
 }

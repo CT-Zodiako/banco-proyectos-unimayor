@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, CalendarDays, Compass, Layers, Users } from 'luci
 import MetricsSection from '../components/MetricsSection';
 import { LoadError } from '../components/proyecto-panel/PanelParts';
 import { useProjectsIndex } from '../hooks/useProjects';
+import useAuth from '../hooks/useAuth';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import useNearViewport from '../hooks/useNearViewport';
 import { areaTags, buildAreaFacets } from '../lib/catalog';
@@ -31,7 +32,10 @@ const Home = () => {
     useDocumentTitle('');
     // The figures count the projects (the light index, a separate chunk): it is only downloaded when the figures come near the screen.
     const [metricsRef, nearMetrics] = useNearViewport();
-    const { projects, error, retry } = useProjectsIndex({ enabled: nearMetrics });
+    // The projects are private: the figures need a signed-in institutional account (passive: anonymous visitors never start Firebase).
+    const { status: authStatus } = useAuth({ passive: true });
+    const signedIn = authStatus === 'ready';
+    const { projects, error, retry } = useProjectsIndex({ enabled: nearMetrics && signedIn });
     const reduceMotion = useReducedMotion();
     // With reduced motion the text is drawn at its final place from the first frame (no fade, no slide).
     const enter = (initial) => (reduceMotion ? false : initial);
@@ -118,8 +122,16 @@ const Home = () => {
             <section aria-labelledby="home-metrics" ref={metricsRef}>
                 <h2 id="home-metrics" className="text-2xl font-bold text-gray-900">El banco en cifras</h2>
                 <p className="mt-1 mb-6 text-[15px] text-sem-text-2">Cuánto contiene el catálogo hoy, contado desde los datos de los proyectos.</p>
-                {error && <div className="mb-4"><LoadError what="las cifras" onRetry={retry} /></div>}
-                <MetricsSection metrics={metrics} />
+                {signedIn ? (
+                    <>
+                        {error && <div className="mb-4"><LoadError what="las cifras" onRetry={retry} /></div>}
+                        <MetricsSection metrics={metrics} />
+                    </>
+                ) : (
+                    <p className="rounded-2xl border border-gray-200 bg-white p-5 text-gray-700">
+                        Las cifras y los proyectos son para la comunidad: <Link to="/proyectos" className="link-action focus-ring rounded">ingresa con tu correo @unimayor.edu.co</Link> para verlos.
+                    </p>
+                )}
             </section>
 
             {/* Institutional Info */}

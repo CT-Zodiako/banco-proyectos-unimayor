@@ -9,6 +9,10 @@ export const flattenBankDocs = (docs) => docs
     .flatMap((d) => (Array.isArray(d.items) ? d.items : []))
     .sort((a, b) => String(a.id).localeCompare(String(b.id)));
 
+/** Joins chunked documents keeping the order they were written in (documents by id, items as stored): the projects keep their catalog order. */
+export const flattenInOrder = (docs) => [...docs].sort((a, b) => String(a.id).localeCompare(String(b.id)))
+    .flatMap((d) => (Array.isArray(d.items) ? d.items : []));
+
 /** One read per bank per session; a failed read is not cached. `readCollection(name)` returns [{ id, items }]. */
 export function createBankLoader(readCollection) {
     let cache = new Map();

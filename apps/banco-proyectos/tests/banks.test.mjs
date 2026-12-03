@@ -35,3 +35,9 @@ test('a failed read is not cached', async () => {
     await assert.rejects(() => loader.load('patentes'), /offline/);
     assert.deepEqual(await loader.load('patentes'), []);
 });
+
+test('flattenInOrder keeps the stored order of the items (documents by id), unlike the id-sorted banks', async () => {
+    const { flattenInOrder } = await import('../src/lib/banks.js');
+    const docs = [{ id: 'detalle_02', items: [{ id: 'proj_010' }, { id: 'proj_002' }] }, { id: 'detalle_01', items: [{ id: 'proj_300' }] }];
+    assert.deepEqual(flattenInOrder(docs).map((i) => i.id), ['proj_300', 'proj_010', 'proj_002']);
+});

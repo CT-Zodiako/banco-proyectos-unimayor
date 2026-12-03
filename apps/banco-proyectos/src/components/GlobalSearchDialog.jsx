@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, CalendarDays, Layers, Search, X } from 'lucide-react';
 import useLazyData from '../hooks/useLazyData';
 import { useProjectsIndex } from '../hooks/useProjects';
+import useAuth from '../hooks/useAuth';
 import { DATA_FILES } from '../lib/data-loader';
 import { localIsoDate } from '../lib/eventos/filters';
 import { focusables } from '../lib/focusables';
@@ -52,7 +53,9 @@ export default function GlobalSearchDialog({ onClose }) {
     const listId = `${ids}-list`;
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);
-    const projectsState = useProjectsIndex();
+    // The projects are private: only searched for a signed-in institutional account.
+    const { status: authStatus } = useAuth({ passive: true });
+    const projectsState = useProjectsIndex({ enabled: authStatus === 'ready' });
     const { projects } = projectsState;
     const events = useLazyData(DATA_FILES.eventos, true);
     const journals = useLazyData(DATA_FILES.catalog, true);

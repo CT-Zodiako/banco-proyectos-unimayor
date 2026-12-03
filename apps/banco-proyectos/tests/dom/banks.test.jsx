@@ -126,3 +126,38 @@ describe('the rest of the app stays public', () => {
         expect(within(nav).queryByRole('link', { name: /Banco de ideas/ })).toBeNull();
     });
 });
+
+describe('the projects are private: public pages never ask for them without a session', () => {
+    it('Home without a session shows a sign-in invitation instead of the figures and never reads the projects', async () => {
+        as('anon');
+        const readDoc = vi.fn(() => Promise.resolve(null));
+        const readCollection = vi.fn(() => Promise.resolve([]));
+        globalThis.__readDoc = readDoc;
+        globalThis.__readCollection = readCollection;
+        await renderApp('/', { preloadProjects: false });
+        expect(await screen.findByRole('link', { name: /ingresa con tu correo @unimayor\.edu\.co/ })).toBeTruthy();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(readDoc).not.toHaveBeenCalled();
+        expect(readCollection).not.toHaveBeenCalled();
+    });
+
+    it('Home with a session still shows the figures read from the private projects', async () => {
+        as('ready');
+        await renderApp('/');
+        expect(await screen.findByText('El banco en cifras')).toBeTruthy();
+        await waitFor(() => expect(screen.queryByRole('link', { name: /ingresa con tu correo/ })).toBeNull());
+        await waitFor(() => expect(document.body.textContent).toMatch(/286/));
+    });
+
+    it('the global search without a session does not read the projects', async () => {
+        as('anon');
+        mockDataFetch();
+        const readDoc = vi.fn(() => Promise.resolve(null));
+        globalThis.__readDoc = readDoc;
+        await renderApp('/eventos', { preloadProjects: false });
+        await userEvent.click(await screen.findByRole('button', { name: /Buscar en todo el sitio/ }));
+        await screen.findByRole('dialog');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(readDoc).not.toHaveBeenCalled();
+    });
+});
