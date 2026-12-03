@@ -17,6 +17,7 @@
     "export:projects": "node scripts/export-projects.mjs ../../pipelines/donde-publicar/data/projects.json"
   },
   "dependencies": {
+    "firebase": "^11.10.0",
     "framer-motion": "^11.0.3",
     "lucide-react": "^0.331.0",
     "react": "^18.2.0",
