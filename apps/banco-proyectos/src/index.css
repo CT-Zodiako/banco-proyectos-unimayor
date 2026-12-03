@@ -524,3 +524,10 @@
     from { transform: translateX(40px); opacity: 0.4; }
   }
 }
+
+/* The right-hand panel is narrow whatever the screen: the viewport breakpoints (md, 1536px) of the journal cards would
+   cram two columns and the side-by-side layout into it, so inside the panel everything stacks in one column. */
+.project-panel-slide .result-card { grid-template-columns: 84px minmax(0, 1fr); }
+.project-panel-slide .result-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; min-width: 0; }
+.project-panel-slide .assess-split { display: block; }
+.project-panel-slide .assess-grid { grid-template-columns: minmax(0, 1fr); }
