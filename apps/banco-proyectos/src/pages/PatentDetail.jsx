@@ -134,7 +134,7 @@ const PatentDetail = () => {
                 ))}
             </ul>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-8 border-t border-gray-200">
+            <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-5 pt-8 border-t border-gray-200">
                 {sections.map(({ title, help, Icon, text, key }) => (
                     <section key={key} aria-labelledby={`sec-${key}`} className="rounded-2xl border border-gray-200 bg-white shadow-sm p-5 min-w-0">
                         <SectionHeading id={`sec-${key}`} Icon={Icon} title={title} help={help} />
