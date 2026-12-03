@@ -1,11 +1,13 @@
-// Web config of the Firebase project (Project settings > General > Your apps > Web app). These values are public identifiers,
-// not secrets: security comes from the Firestore rules (firebase/firestore.rules). They are read at build time from the
-// VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID and VITE_FIREBASE_APP_ID variables.
+// Web config of the Firebase project «Proyectos SBC-IoT» (Project settings > General > Your apps > Banco Proyectos). These values
+// are public identifiers, not secrets: every visitor's browser receives them, and security comes from the Firestore rules
+// (firebase/firestore.rules). They can be overridden at build time with the VITE_FIREBASE_* variables (API_KEY, AUTH_DOMAIN,
+// PROJECT_ID, APP_ID), e.g. to point a build at another Firebase project.
+const env = import.meta.env;
 export const firebaseConfig = {
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-    appId: import.meta.env.VITE_FIREBASE_APP_ID,
+    apiKey: env.VITE_FIREBASE_API_KEY || 'AIzaSyCcWFI7ziOF4QIMX2YgilOYSF3ygLjKUQU',
+    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || 'proyectos-sbc-iot.firebaseapp.com',
+    projectId: env.VITE_FIREBASE_PROJECT_ID || 'proyectos-sbc-iot',
+    appId: env.VITE_FIREBASE_APP_ID || '1:847390583459:web:f0ecaaf4b4eebba33a2d16',
 };
 
 export const isFirebaseConfigured = () => Object.values(firebaseConfig).every(Boolean);
