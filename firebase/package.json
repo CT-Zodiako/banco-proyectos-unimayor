@@ -6,7 +6,8 @@
   "description": "Firestore rules (tested on the Firebase emulator, needs Java 11+) and the local import scripts for the two banks",
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-banco-proyectos \"node --test tests/rules.test.mjs\"",
-    "test:unit": "node --test tests/unit/*.test.mjs"
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:integration": "firebase emulators:exec --only auth,firestore --project demo-banco-proyectos \"node --test ../apps/banco-proyectos/tests/emulator/*.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

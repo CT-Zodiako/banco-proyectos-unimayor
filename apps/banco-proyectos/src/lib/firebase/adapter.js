@@ -1,15 +1,20 @@
-import { INSTITUTIONAL_DOMAIN } from '../auth/institutional';
-import { firebaseConfig } from './config';
+import { INSTITUTIONAL_DOMAIN } from '../auth/institutional.js';
 
 // The only file that talks to Firebase. The SDK is imported dynamically, so it is a lazy chunk that only the private banks download
 // (the public pages never load it). Same shape as the fake of tests/auth-session.test.mjs.
-export async function createFirebaseAdapter() {
+// `config` is the web config of the project; `emulator` ({ authUrl, firestoreHost, firestorePort }) points the SDK at the local
+// Firebase emulators (tests/emulator).
+export async function createFirebaseAdapter(config, emulator) {
     const [{ initializeApp }, auth, store] = await Promise.all([
         import('firebase/app'), import('firebase/auth'), import('firebase/firestore'),
     ]);
-    const app = initializeApp(firebaseConfig);
+    const app = initializeApp(config);
     const fbAuth = auth.getAuth(app);
     const db = store.getFirestore(app);
+    if (emulator) {
+        auth.connectAuthEmulator(fbAuth, emulator.authUrl, { disableWarnings: true });
+        store.connectFirestoreEmulator(db, emulator.firestoreHost, emulator.firestorePort);
+    }
     const userRef = (uid) => store.doc(db, 'users', uid);
 
     return {

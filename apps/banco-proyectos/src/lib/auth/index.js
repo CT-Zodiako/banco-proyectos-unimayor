@@ -1,11 +1,11 @@
 import { createAuthSession } from './session';
 import { createBankLoader } from '../banks';
 import { createFirebaseAdapter } from '../firebase/adapter';
-import { isFirebaseConfigured } from '../firebase/config';
+import { firebaseConfig, isFirebaseConfigured } from '../firebase/config';
 
 // Singletons for the app. Nothing here touches Firebase until a private page asks for it.
 let adapterPromise;
-const adapter = () => (adapterPromise ??= createFirebaseAdapter());
+const adapter = () => (adapterPromise ??= createFirebaseAdapter(firebaseConfig));
 
 // The session talks to a thin proxy that waits for the lazily created real adapter.
 const proxy = {
