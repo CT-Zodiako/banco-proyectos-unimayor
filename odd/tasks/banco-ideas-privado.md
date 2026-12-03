@@ -13,7 +13,7 @@ Branch: `feat/banco-ideas-privado`. Supersedes the blocked `odd/tasks/proyectos-
 
 ## Tasks
 
-- T1. S2,S3,S5 — API core: config, session cookie signing, Google token check (injectable), `/api/auth/google|me|logout`, guarded `/api/ideas`, in-memory store, node:test. HIGH RISK (item 2, security): independent verify + own commit. Route: inline. Commit: —
+- T1. S2,S3,S5 — API core: config, session cookie signing, Google token check (injectable), `/api/auth/google|me|logout`, guarded `/api/ideas`, in-memory store, node:test. HIGH RISK (item 2, security): independent verify + own commit. Route: inline. Commit: de44c53 (16 tests green; review + independent verify pending).
 - T2. S4 — Postgres store, schema/migration, import script (xlsx→JSON locally→DB), data never committed. HIGH RISK (item 1/2). Commit: —
 - T3. S1,S2 — SPA: auth context, Google login button, `/ideas` lazy route, navbar link, locked state, DOM tests. Commit: —
 - T4. S5 — Dockerfile/Nginx proxy, CI job for the API, README + deployment guide (env vars, Google client id, Postgres). Commit: —
