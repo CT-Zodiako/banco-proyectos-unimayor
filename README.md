@@ -11,7 +11,7 @@ https://banco-proyectos-unimayor-production.up.railway.app
 |---|---|---|---|
 | Web app (project bank) | [`apps/banco-proyectos`](apps/banco-proyectos) | Catalog, project pages, comparison, journal finder, event finder, saved opportunities, global search | React 18, Vite 5, Tailwind 3, React Router 6 |
 | Journal data | [`pipelines/donde-publicar`](pipelines/donde-publicar) | Indexed (SCImago Q1–Q4), no-APC, free-to-read (DOAJ) journals matched to each project | Python 3 (generates `publicar-data.json` and `publicar-catalog.json`) |
-| Private ideas API | [`apps/ideas-api`](apps/ideas-api) | Google login restricted to `@unimayor.edu.co` and the private idea bank (patent-sensitive, never in this repo) | Node 22, Express, Postgres |
+| Private ideas API | [`apps/ideas-api`](apps/ideas-api) | Google login restricted to `@unimayor.edu.co` and the private idea bank (patent-sensitive, never in this repo) | Node 22, Express, Firestore |
 | Event data | [`pipelines/eventos`](pipelines/eventos) | Calls for papers and events to attend (WikiCFP, ccf-deadlines, Devpost and a manual file of local events) | Python 3 (generates `eventos.json`) |
 
 The pipelines only generate JSON into `apps/banco-proyectos/public/data`; that JSON is committed, so deploying needs no Python.
@@ -168,7 +168,7 @@ and pick `master`: the run checks out and pushes to the branch you pick.
 ## Private Banco de ideas (`/ideas`)
 
 The idea bank (the 115 laboratory ideas and the 286 research lines) is patent-sensitive and this repository is public, so **none of its
-content lives here**: not in the code, not in `public/`, not in the bundle, not in git history. It sits in Postgres and
+content lives here**: not in the code, not in `public/`, not in the bundle, not in git history. It sits in Firestore (Firebase, free Spark plan is enough) and
 `apps/ideas-api` returns it only to a valid session.
 
 How access works: the page draws the Google button; Google returns a signed ID token; the API verifies it (signature, expiry, audience)
@@ -179,18 +179,19 @@ Nginx proxies `/api/` to it), so there is one Railway service and one origin. Wi
 
 **One-time setup**
 1. Google Cloud → *APIs & Services* → *Credentials* → OAuth client ID, type *Web application*; add the site URL (and `http://localhost:5173`) under *Authorized JavaScript origins*. Copy the client id (it is public, not a secret).
-2. Railway: add a **Postgres** to the project and, in the app service variables, set `DATABASE_URL` (reference the Postgres variable), `GOOGLE_CLIENT_ID`, and `SESSION_SECRET` (at least 32 random characters, e.g. `openssl rand -base64 48`). Optional: `ALLOWED_DOMAIN` (default `unimayor.edu.co`), `SESSION_TTL_SECONDS`.
-3. Load the data **from your own machine** (never CI, never committed). The Excel files stay local:
+2. Firebase console → create a project (Spark plan, no card) → *Firestore Database* → create it in **production mode** and keep the default rules that **deny all client access** (`allow read, write: if false;`): the data is read only by this server through the service account, never from the browser. Then *Project settings* → *Service accounts* → *Generate new private key* (a JSON file: keep it OUTSIDE the repo; it is a secret).
+3. Railway, in the app service variables: `FIREBASE_SERVICE_ACCOUNT` (the full content of that JSON), `GOOGLE_CLIENT_ID`, and `SESSION_SECRET` (at least 32 random characters, e.g. `openssl rand -base64 48`). Optional: `ALLOWED_DOMAIN` (default `unimayor.edu.co`), `SESSION_TTL_SECONDS`.
+4. Load the data **from your own machine** (never CI, never committed). The Excel files stay local:
 
 ```bash
 cd apps/ideas-api
 python3 scripts/xlsx_to_json.py ../../ideas-investigacion-laboratorio.xlsx ../../ideas-investigacion-286-proyectos.xlsx ~/ideas-export.json   # refuses to write inside the repo
-DATABASE_URL='<Railway public Postgres URL>' node scripts/import-ideas.mjs ~/ideas-export.json                                           # idempotent: updates by id
+FIREBASE_SERVICE_ACCOUNT="$(cat ~/service-account.json)" node scripts/import-ideas.mjs ~/ideas-export.json                                 # idempotent: updates by id
 rm ~/ideas-export.json
 ```
 
-**Local development**: in `apps/ideas-api` run `INSECURE_COOKIES=1 SESSION_SECRET=<32+ chars> GOOGLE_CLIENT_ID=<id> npm start` (without `DATABASE_URL` it uses an in-memory store with no ideas), then `npm run dev` in `apps/banco-proyectos`: Vite proxies `/api` to port 3000.
-Tests: `npm test` in `apps/ideas-api` (login rules, sessions, stores on pg-mem, import) and the DOM tests of the page in `tests/dom/ideas.test.jsx`.
+**Local development**: in `apps/ideas-api` run `INSECURE_COOKIES=1 SESSION_SECRET=<32+ chars> GOOGLE_CLIENT_ID=<id> npm start` (without `FIREBASE_SERVICE_ACCOUNT` it uses an in-memory store with no ideas), then `npm run dev` in `apps/banco-proyectos`: Vite proxies `/api` to port 3000.
+Tests: `npm test` in `apps/ideas-api` (login rules, sessions, Firestore store on a fake, import) and the DOM tests of the page in `tests/dom/ideas.test.jsx`.
 
 **Rules to keep**: never commit the Excel files or the JSON export (see the root `.gitignore` note and `odd/tasks/banco-ideas-privado.md`); never loosen the domain check in `apps/ideas-api/src/identity.js`; a login in the browser alone protects nothing, the data must stay behind the API.
 

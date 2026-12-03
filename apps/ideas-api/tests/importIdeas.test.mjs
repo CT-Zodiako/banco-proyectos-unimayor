@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newDb } from 'pg-mem';
-import { createPgStore } from '../src/pgStore.js';
+import { createFirestoreStore } from '../src/firestoreStore.js';
+import { createFakeFirestore } from './helpers/fakeFirestore.mjs';
 import { parseIdeasJson, importIdeas } from '../src/importIdeas.js';
 
 const row = (id) => ({ id, source: 'idea', area: 'A', familia: 'F', titulo: `T ${id}`, proteccion: 'Patente de invención', data: { k: id } });
@@ -14,9 +14,7 @@ test('parseIdeasJson accepts an array and rejects anything else with a clear mes
 });
 
 test('importIdeas loads every row and re-running it changes nothing (idempotent)', async () => {
-    const { Pool } = newDb().adapters.createPg();
-    const store = createPgStore(new Pool());
-    await store.migrate();
+    const store = createFirestoreStore(createFakeFirestore());
     const rows = [row('A-1'), row('A-2')];
     assert.equal(await importIdeas(store, rows), 2);
     assert.equal(await importIdeas(store, rows), 2);
