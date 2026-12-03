@@ -9,7 +9,7 @@ import { prefetchRoute } from '../lib/routeChunks';
 // buttons, light enough for the blue bar); the text always stays.
 const ITEMS = [
     { to: '/proyectos', label: 'Proyectos de investigación', match: ['/proyectos', '/proyecto'] },
-    { to: '/patentes', label: 'Proyectos de patentes', match: ['/patentes'] },
+    { to: '/patentes', label: 'Proyectos de patentes', match: ['/patentes', '/patente'] },
     { to: EVENTS_URL, label: 'Eventos académicos', match: [EVENTS_URL], tone: 'tn-events' },
     { to: PUBLISH_URL, label: 'Dónde publicar', match: [PUBLISH_URL], tone: 'tn-journals' },
     { to: '/oportunidades', label: 'Mis oportunidades', match: ['/oportunidades'] },

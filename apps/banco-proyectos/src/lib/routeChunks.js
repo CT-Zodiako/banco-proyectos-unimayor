@@ -20,6 +20,7 @@ export const ROUTE_PAGES = {
     DondePublicar: lazyRoute(() => import('../pages/DondePublicar')),
     // /patentes: «Proyectos de patentes» (private bank). Its code is public; its data is not: it comes from Firestore after sign-in.
     Patentes: lazyRoute(() => import('../pages/Patentes')),
+    Patente: lazyRoute(() => import('../pages/PatentDetail')),
 };
 
 const BY_PATH = {

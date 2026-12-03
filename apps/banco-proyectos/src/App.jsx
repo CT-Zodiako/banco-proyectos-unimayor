@@ -19,7 +19,7 @@ import { Mail, Globe, MapPin } from 'lucide-react';
 // The two private banks need an institutional account: «Proyectos de investigación» (the project catalog) and «Proyectos de patentes».
 const Private = ({ bank = 'investigacion', children }) => <RequireInstitutional bank={bank}>{children}</RequireInstitutional>;
 
-const { Proyecto, Comparar, Acerca, Contacto, Oportunidades, Eventos, DondePublicar, Patentes } = ROUTE_PAGES;
+const { Proyecto, Comparar, Acerca, Contacto, Oportunidades, Eventos, DondePublicar, Patentes, Patente } = ROUTE_PAGES;
 
 // Unknown address: its own title so the tab says it too.
 const NotFound = () => {
@@ -122,6 +122,7 @@ function App() {
                             <Route path="/contacto" element={<RouteLoader what="la página"><Contacto /></RouteLoader>} />
                             <Route path="/oportunidades" element={<RouteLoader what="sus oportunidades"><Oportunidades /></RouteLoader>} />
                             <Route path="/patentes" element={<Private bank="patentes"><RouteLoader what="los proyectos de patentes"><Patentes /></RouteLoader></Private>} />
+                            <Route path="/patente/:id" element={<Private bank="patentes"><RouteLoader what="el proyecto"><Patente /></RouteLoader></Private>} />
                             <Route path={EVENTS_URL} element={<RouteLoader what="los eventos"><Eventos /></RouteLoader>} />
                             <Route path={LEGACY_EVENTS_PATH} element={<LegacyRedirect to={EVENTS_URL} />} />
                             <Route path={PUBLISH_URL} element={<RouteLoader what="las revistas"><DondePublicar /></RouteLoader>} />
