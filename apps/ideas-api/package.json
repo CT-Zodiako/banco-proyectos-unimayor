@@ -1,0 +1,16 @@
+{
+  "name": "ideas-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Private API of the Banco de ideas: Google login restricted to @unimayor.edu.co and the idea data behind it",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "google-auth-library": "^9.15.1"
+  }
+}
