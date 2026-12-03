@@ -161,3 +161,39 @@ describe('the projects are private: public pages never ask for them without a se
         expect(readDoc).not.toHaveBeenCalled();
     });
 });
+
+describe('the finders keep working without the private projects', () => {
+    // The public JSON no longer carries `projects`: the finders get them from Firestore for a signed-in user, nobody else.
+    const withoutProjects = (path, response) => ({ ...response, json: async () => ({ ...(await response.json()), projects: [] }) });
+
+    it('/eventos without a session lists the events and only invites to sign in to pick a project', async () => {
+        as('anon');
+        mockDataFetch(withoutProjects);
+        await renderApp('/eventos');
+        expect(await screen.findByRole('heading', { level: 1, name: /eventos/i })).toBeTruthy();
+        expect(await screen.findByRole('link', { name: 'Ingresar para elegir un proyecto' })).toBeTruthy();
+        expect(screen.queryByLabelText('Proyecto')).toBeNull();
+    });
+
+    it('/donde-publicar without a session shows the journals area and the sign-in invitation instead of an empty picker', async () => {
+        as('anon');
+        mockDataFetch(withoutProjects);
+        await renderApp('/donde-publicar');
+        // (the «project» tab may be the hidden one, so this checks the page content, not what is visible)
+        expect(await screen.findByText(/ingresa con tu correo @unimayor\.edu\.co/)).toBeTruthy();
+        expect(document.getElementById('publicar-picker-select')).toBeNull();
+    });
+
+    it('/eventos with a session gets the projects from the private finder documents', async () => {
+        as('ready');
+        globalThis.__hint = true;
+        globalThis.__readDoc = async (collection, id) => ({
+            finder_manifest: { eventos: ['finder_eventos_01'] },
+            finder_eventos_01: { items: [{ id: 'proj_900', title: 'Proyecto privado de prueba', emoji: '🔬', area: 'SBC-IoT', level: 'Intermedio', topics: ['iot'], keywords: ['iot'] }] },
+        }[id] ?? null);
+        mockDataFetch(withoutProjects);
+        await renderApp('/eventos', { preloadProjects: false });
+        const select = await screen.findByLabelText('Proyecto');
+        expect(within(select).getByRole('option', { name: 'Proyecto privado de prueba' })).toBeTruthy();
+    });
+});

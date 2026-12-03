@@ -2,6 +2,7 @@
 //   proyectos/indice        { items: light index of the projects }                    (what the catalog, search and Home read)
 //   proyectos/detalle_NN    { items: full projects }                                  (chunks, a project page reads them)
 //   patentes/lote_NN        { items: patent bank rows: ideas and research lines }
+//   proyectos/finder_manifest, finder_revistas_NN, finder_eventos_NN   what the two finders need about the projects (src/lib/finder-projects.js)
 // Documents are chunks because the Spark plan allows 50k reads per day and a Firestore document holds up to 1 MiB.
 
 export function chunkBySize(items, maxBytes) {
@@ -22,12 +23,19 @@ export function chunkBySize(items, maxBytes) {
 const pad = (n) => String(n).padStart(2, '0');
 export const DEFAULT_MAX_BYTES = 700_000; // below the 1 MiB document limit, with room for field names
 
-export function buildBankDocs({ indice, projects, patentes, maxBytes = DEFAULT_MAX_BYTES }) {
-    for (const [name, rows] of [['indice', indice], ['projects', projects], ['patentes', patentes]]) {
+export function buildBankDocs({ indice, projects, patentes, finder, maxBytes = DEFAULT_MAX_BYTES }) {
+    for (const [name, rows] of [['indice', indice], ['projects', projects], ['patentes', patentes], ['finder.revistas', finder?.revistas], ['finder.eventos', finder?.eventos]]) {
         if (!Array.isArray(rows) || !rows.length) throw new Error(`${name} is empty: refusing to write an empty bank`);
     }
+    const revistas = chunkBySize(finder.revistas, maxBytes);
+    const eventos = chunkBySize(finder.eventos, maxBytes);
+    const revistasIds = revistas.map((_, i) => `finder_revistas_${pad(i + 1)}`);
+    const eventosIds = eventos.map((_, i) => `finder_eventos_${pad(i + 1)}`);
     return [
         { collection: 'proyectos', id: 'indice', data: { items: indice } },
+        { collection: 'proyectos', id: 'finder_manifest', data: { revistas: revistasIds, eventos: eventosIds } },
+        ...revistas.map((items, i) => ({ collection: 'proyectos', id: revistasIds[i], data: { items } })),
+        ...eventos.map((items, i) => ({ collection: 'proyectos', id: eventosIds[i], data: { items } })),
         ...chunkBySize(projects, maxBytes).map((items, i) => ({ collection: 'proyectos', id: `detalle_${pad(i + 1)}`, data: { items } })),
         ...chunkBySize(patentes, maxBytes).map((items, i) => ({ collection: 'patentes', id: `lote_${pad(i + 1)}`, data: { items } })),
     ];

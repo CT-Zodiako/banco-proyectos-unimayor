@@ -19,10 +19,16 @@ const data = new URL('../../apps/banco-proyectos/src/data/', import.meta.url);
 const { projects } = await import(new URL('projects/index.js', data));
 const { projectsIndex } = await import(new URL('projects-index.js', data));
 const patentes = JSON.parse(readFileSync(patentesFile, 'utf8'));
-const input = { indice: projectsIndex, projects, patentes };
+// What the finders need about the projects. Until the public JSON files stop carrying it (T6b) it is read from them.
+const publicData = new URL('../../apps/banco-proyectos/public/data/', import.meta.url);
+const finder = {
+    revistas: JSON.parse(readFileSync(new URL('publicar-data.json', publicData), 'utf8')).projects,
+    eventos: JSON.parse(readFileSync(new URL('eventos.json', publicData), 'utf8')).projects,
+};
+const input = { indice: projectsIndex, projects, patentes, finder };
 
 const docs = buildBankDocs(input);
-for (const d of docs) console.log(`${d.collection}/${d.id}: ${d.data.items.length} items, ${(Buffer.byteLength(JSON.stringify(d.data)) / 1024).toFixed(0)} KiB`);
+for (const d of docs) console.log(`${d.collection}/${d.id}: ${d.data.items?.length ?? "manifest"} items, ${(Buffer.byteLength(JSON.stringify(d.data)) / 1024).toFixed(0)} KiB`);
 console.log(`${docs.length} documents; ${projects.length} projects, ${patentes.length} patent rows`);
 
 if (!write) {

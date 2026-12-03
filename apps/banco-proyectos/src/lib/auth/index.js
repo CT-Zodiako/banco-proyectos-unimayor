@@ -30,7 +30,21 @@ export const SESSION_HINT_KEY = 'banco.session';
 const setHint = (on) => { try { if (on) localStorage.setItem(SESSION_HINT_KEY, '1'); else localStorage.removeItem(SESSION_HINT_KEY); } catch { /* storage unavailable */ } };
 authSession.subscribe(() => {
     const { status } = authSession.getState();
-    if (status === 'ready') setHint(true);
+    if (status === 'ready') { setHint(true); clearPrivateCaches(); }
     if (status === 'anon' || status === 'denied') { setHint(false); clearPrivateCaches(); bankLoader.reset(); }
 });
+export const hasSessionHint = () => { try { return isFirebaseConfigured() && localStorage.getItem(SESSION_HINT_KEY) === '1'; } catch { return false; } };
+
+/** Starts the session if needed and resolves once it is known (not «loading»), with a safety timeout. */
+export function whenAuthSettled(timeoutMs = 8000) {
+    authSession.start();
+    return new Promise((resolve) => {
+        if (authSession.getState().status !== 'loading') { resolve(); return; }
+        const timer = setTimeout(() => { off(); resolve(); }, timeoutMs);
+        const off = authSession.subscribe(() => {
+            if (authSession.getState().status !== 'loading') { clearTimeout(timer); off(); resolve(); }
+        });
+    });
+}
+
 export { isFirebaseConfigured };

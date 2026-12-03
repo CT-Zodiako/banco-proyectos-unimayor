@@ -11,6 +11,8 @@ vi.mock('../../src/hooks/useAuth.js', () => ({
 vi.mock('../../src/lib/auth/index.js', () => ({
     isFirebaseConfigured: () => true,
     SESSION_HINT_KEY: 'banco.session',
+    hasSessionHint: () => Boolean(globalThis.__hint),
+    whenAuthSettled: async () => {},
     authSession: { subscribe: () => () => {}, getState: () => ({ status: 'ready', user: null }), start: () => {}, signIn: () => {}, signOut: () => {} },
     bankLoader: { load: (key) => (globalThis.__loadBank ? globalThis.__loadBank(key) : Promise.resolve([])), reset: () => {} },
     // The data modules are imported at request time (not when this mock is built) so a test can replace them with vi.doMock
@@ -42,7 +44,7 @@ beforeEach(() => {
 
 afterEach(() => {
     cleanup();
-    delete globalThis.__authState; delete globalThis.__signIn; delete globalThis.__signOut; delete globalThis.__loadBank; delete globalThis.__readDoc; delete globalThis.__readCollection;
+    delete globalThis.__authState; delete globalThis.__signIn; delete globalThis.__signOut; delete globalThis.__loadBank; delete globalThis.__readDoc; delete globalThis.__hint; delete globalThis.__readCollection;
     window.localStorage.clear();
     window.sessionStorage.clear();
     document.body.removeAttribute('class');
