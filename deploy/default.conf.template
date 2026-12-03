@@ -25,6 +25,18 @@ server {
         add_header Cache-Control "no-cache";
     }
 
+    # The private ideas API (apps/ideas-api) runs in this same container, on 127.0.0.1:3000 (deploy/start-ideas-api.sh).
+    # Same origin as the app, so the session cookie is a first-party cookie. If the API is not configured the public
+    # site is unaffected: only /api answers 502.
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_read_timeout 30s;
+    }
+
     # The single page app: the HTML always revalidates so a new deploy is picked up with its new hashed assets.
     location / {
         try_files $uri $uri/ /index.html;

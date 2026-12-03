@@ -1,11 +1,12 @@
 # Automatic checks on every push and pull request (any branch), plus a manual "Run workflow" button.
-# Three independent jobs run in parallel:
+# Four independent jobs run in parallel:
 #   web        - the project bank (apps/banco-proyectos): lint, unit tests, DOM tests, production build,
 #                a check that the generated src/data/projects-index.js is committed up to date, and a size budget
 #                for the entry chunk of the build.
 #   pipelines  - the Python data pipelines (journal finder and event finder) tests plus the JS data tests that the
 #                weekly workflow (actualizar-datos.yml) also runs. Those JS tests only import pure modules from
 #                src/lib and read committed JSON, so they need no npm install.
+#   ideas-api  - the private ideas API (apps/ideas-api): login rules, sessions, stores and the import logic (node:test).
 #   docker     - builds the production image (Dockerfile) to prove it still builds: npm ci, prebuild and build run
 #                inside the container, exactly as Railway does.
 # The weekly bot commits ("chore(data): ...") do NOT trigger this workflow: they are pushed by actualizar-datos.yml with the
@@ -118,6 +119,27 @@ jobs:
         run: |
           python3 -I -m unittest discover -s tests -t .
           node --test "../../apps/banco-proyectos/tests/eventos-*.test.mjs"
+
+  ideas-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/ideas-api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/ideas-api/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Tests
+        run: npm test
 
   docker:
     runs-on: ubuntu-latest
