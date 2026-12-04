@@ -2,7 +2,7 @@ import {
     BadgeCheck, BookOpen, Clock, DollarSign, FlaskConical, Gauge, Handshake, Layers, Lightbulb, Microscope, Search,
     ShieldAlert, ShieldCheck, Sparkles, Target, Wallet, Cpu, Code, Target as Goal,
 } from 'lucide-react';
-import { field } from '../lib/patentes';
+import { field, safeHttpsUrl } from '../lib/patentes';
 
 // A fixed palette (literal class names so Tailwind keeps them): the same blue as the project bank plus the teal and
 // the purple of «Dónde publicar» and «Eventos», and warm tones so the page is not flat.
@@ -79,15 +79,30 @@ const PriorArt = ({ info }) => (
         </p>
         {info.cercanas?.length > 0 && (
             <>
-                <h3 className="mt-3 text-sm font-bold text-gray-900">Las más cercanas</h3>
-                <ul className="mt-1 space-y-1 text-sm text-gray-700">
+                <h3 className="mt-3 text-sm font-bold text-gray-900">Las patentes más cercanas</h3>
+                <ul className="mt-1.5 space-y-2 text-sm text-gray-700">
                     {info.cercanas.map((c) => (
-                        <li key={`${c.titulo}-${c.fecha}`} className="[overflow-wrap:anywhere]">
-                            {c.titulo}{c.titular ? ` · ${c.titular}` : ''}{c.fecha ? ` · ${String(c.fecha).slice(0, 4)}` : ''}
+                        <li key={c.numero ?? `${c.titulo}-${c.fecha}`} className="rounded-xl border border-teal-100 bg-white/70 px-3 py-2 [overflow-wrap:anywhere]">
+                            <span className="block font-semibold text-gray-900">{c.titulo}</span>
+                            <span className="block text-[13px] text-sem-text-2">
+                                {[c.titular, c.fecha && String(c.fecha).slice(0, 4)].filter(Boolean).join(' · ')}
+                            </span>
+                            {safeHttpsUrl(c.url) && (
+                                <a href={c.url} target="_blank" rel="noopener noreferrer" className="link-action focus-ring mt-0.5 inline-flex items-center gap-1 rounded text-[13px]">
+                                    {c.numero ?? 'Ver patente'}<span className="sr-only"> (abre Google Patents en otra pestaña)</span> ↗
+                                </a>
+                            )}
                         </li>
                     ))}
                 </ul>
             </>
+        )}
+        {safeHttpsUrl(info.busqueda) && (
+            <p className="mt-3 text-[13.5px]">
+                <a href={info.busqueda} target="_blank" rel="noopener noreferrer" className="link-action focus-ring rounded">
+                    Ver la búsqueda completa en Google Patents<span className="sr-only"> (abre en otra pestaña)</span> ↗
+                </a>
+            </p>
         )}
     </section>
 );

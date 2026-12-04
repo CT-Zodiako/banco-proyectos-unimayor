@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { mockDataFetch, renderApp } from './helpers.jsx';
 
 const PATENTES = [
-    { id: 'SBC-1', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Nodos sin batería de prueba', proteccion: 'Patente de invención', probabilidad: 'Alta', indice: 80, anterioridades: { resultados: 1200, exactas: 0, cercanas: [{ titulo: 'Sensor de prueba cercano', fecha: '2019-05-01', titular: 'Empresa Ejemplo' }] }, data: { Puntaje: 80, 'Qué se podría proteger': 'Un circuito secreto' } },
+    { id: 'SBC-1', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Nodos sin batería de prueba', proteccion: 'Patente de invención', probabilidad: 'Alta', indice: 80, anterioridades: { resultados: 1200, exactas: 0, cercanas: [{ titulo: 'Sensor de prueba cercano', numero: 'US123B2', url: 'https://patents.google.com/patent/US123B2/en', fecha: '2019-05-01', titular: 'Empresa Ejemplo' }], busqueda: 'https://patents.google.com/?q=(sensor)' }, data: { Puntaje: 80, 'Qué se podría proteger': 'Un circuito secreto' } },
     { id: 'proj_001', source: 'linea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Línea de monitoreo de prueba', proteccion: 'Modelo de utilidad', probabilidad: 'Media', indice: 60, data: { Puntaje: 60 } },
     { id: 'SBC-9', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Idea de baja prioridad de prueba', proteccion: 'Modelo de utilidad', probabilidad: 'Baja', indice: 30, data: { Puntaje: 30 } },
 ];
@@ -77,7 +77,10 @@ describe('after registering', () => {
         expect(await screen.findByRole('heading', { level: 1, name: /Nodos sin batería de prueba/ })).toBeTruthy();
         expect(screen.getByText('Un circuito secreto')).toBeTruthy();
         expect(screen.getByRole('heading', { level: 2, name: /Búsqueda de anterioridades/ })).toBeTruthy();
-        expect(screen.getByText(/Sensor de prueba cercano · Empresa Ejemplo · 2019/)).toBeTruthy();
+        expect(screen.getByText('Sensor de prueba cercano')).toBeTruthy();
+        expect(screen.getByText(/Empresa Ejemplo · 2019/)).toBeTruthy();
+        expect(screen.getByRole('link', { name: /US123B2/ }).getAttribute('href')).toBe('https://patents.google.com/patent/US123B2/en');
+        expect(screen.getByRole('link', { name: /búsqueda completa en Google Patents/ }).getAttribute('target')).toBe('_blank');
         expect(screen.getByText(/Ninguna patente usa literalmente/)).toBeTruthy();
         await userEvent.click(screen.getByRole('link', { name: /Volver a la lista/ }));
         expect(await screen.findByText('Línea de monitoreo de prueba')).toBeTruthy();

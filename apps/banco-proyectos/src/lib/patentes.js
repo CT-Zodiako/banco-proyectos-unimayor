@@ -81,3 +81,11 @@ export const labelOf = (item, index = []) => {
     const number = String(index.find((p) => p.id === item.id)?.titulo ?? '').match(/Proyecto\s+(\d+)/)?.[1];
     return number ? `Proyecto ${number}` : item.id;
 };
+
+// Links of the prior-art block come from the data: only https links to Google Patents are rendered.
+export const safeHttpsUrl = (value) => {
+    try {
+        const url = new URL(String(value));
+        return url.protocol === 'https:' && url.hostname === 'patents.google.com';
+    } catch { return false; }
+};

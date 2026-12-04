@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { field, filterPatents, sortPatents, countBy, priorityRank } from '../src/lib/patentes.js';
+import { safeHttpsUrl, field, filterPatents, sortPatents, countBy, priorityRank } from '../src/lib/patentes.js';
 
 const A = { id: 'SBC-2', source: 'idea', area: 'SBC-IoT', familia: 'F1', titulo: 'Beta sensor', proteccion: 'Modelo de utilidad', probabilidad: 'Media', indice: 60, data: { Puntaje: '60', Problema: 'Ruido en la medición' } };
 const B = { id: 'SBC-10', source: 'idea', area: 'AIoT', familia: 'F1', titulo: 'Alfa algoritmo', proteccion: 'Patente de invención', probabilidad: 'Alta', indice: 90, data: { Puntaje: '90' } };
@@ -51,4 +51,12 @@ test('emoji: a line takes its project emoji, an idea the most common one of its 
     assert.equal(emoji({ id: 'SBC-2', area: 'Otra' }), '💡');
     assert.equal(labelOf({ id: 'proj_002', source: 'linea' }, index), 'Proyecto 2');
     assert.equal(labelOf({ id: 'SBC-1', source: 'idea' }, index), 'Idea SBC-1');
+});
+
+test('only https links to Google Patents are rendered', () => {
+    assert.equal(safeHttpsUrl('https://patents.google.com/patent/US9409649B2/en'), true);
+    assert.equal(safeHttpsUrl('http://patents.google.com/patent/US1/en'), false);
+    assert.equal(safeHttpsUrl('https://evil.example/patent/US1'), false);
+    assert.equal(safeHttpsUrl('javascript:alert(1)'), false);
+    assert.equal(safeHttpsUrl(undefined), false);
 });
