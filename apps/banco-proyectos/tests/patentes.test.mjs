@@ -51,3 +51,18 @@ test('emoji: a line takes its project emoji, an idea the most common one of its 
     assert.equal(labelOf({ id: 'proj_002', source: 'linea' }, index), 'Proyecto 2');
     assert.equal(labelOf({ id: 'SBC-1', source: 'idea' }, index), 'Idea SBC-1');
 });
+
+import { effectivePriorities, priorityParams } from '../src/lib/patentes.js';
+
+test('priority starts on Alta + Media; «todas» shows every priority', () => {
+    assert.deepEqual(effectivePriorities([]), ['Alta', 'Media']);
+    assert.deepEqual(effectivePriorities(['todas']), []);
+    assert.deepEqual(effectivePriorities(['Baja']), ['Baja']);
+});
+
+test('priority choices are stored in their shortest URL form', () => {
+    assert.deepEqual(priorityParams(['Media', 'Alta']), []);
+    assert.deepEqual(priorityParams(['Alta', 'Media', 'Baja']), ['todas']);
+    assert.deepEqual(priorityParams([]), ['todas']);
+    assert.deepEqual(priorityParams(['Alta']), ['Alta']);
+});

@@ -2,6 +2,24 @@
 // An item is { id, source: 'idea' | 'linea', area, familia, titulo, proteccion, data: { <spreadsheet column>: text } }.
 export const SOURCES = { idea: 'Idea del laboratorio', linea: 'Línea de investigación' };
 export const PRIORITIES = ['Alta', 'Media', 'Baja'];
+// The list starts on the most patentable projects: «Alta» and «Media». `prioridad=todas` in the URL shows every priority.
+export const DEFAULT_PRIORITIES = ['Alta', 'Media'];
+export const ALL_PRIORITIES = 'todas';
+
+// Priorities in the URL → priorities to filter by ([] = no priority filter).
+export const effectivePriorities = (values) => {
+    if (values.includes(ALL_PRIORITIES)) return [];
+    return values.length ? values : DEFAULT_PRIORITIES;
+};
+
+// The URL values to store for a chosen list; the default list and «no filter» are stored in their short forms.
+export const priorityParams = (chosen) => {
+    const same = (a, b) => a.length === b.length && a.every((v) => b.includes(v));
+    if (same(chosen, DEFAULT_PRIORITIES)) return [];
+    if (chosen.length === 0 || chosen.length === PRIORITIES.length) return [ALL_PRIORITIES];
+    return chosen;
+};
+
 export const SORTS = [
     { value: 'puntaje', label: 'Mayor puntaje' },
     { value: 'titulo', label: 'Título (A-Z)' },

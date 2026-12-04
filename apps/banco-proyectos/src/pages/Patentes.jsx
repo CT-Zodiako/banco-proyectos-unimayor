@@ -10,7 +10,7 @@ import { BANKS } from '../lib/banks';
 import { paginate } from '../lib/catalog';
 import { eventsForProjectUrl, wherePublishUrl } from '../lib/links';
 import {
-    DEFAULT_SORT, PRIORITIES, buildEmojiResolver, labelOf, SORTS, SOURCES, countBy, field, filterPatents, priorityRank, problemOf, sortPatents,
+    DEFAULT_PRIORITIES, DEFAULT_SORT, PRIORITIES, buildEmojiResolver, effectivePriorities, labelOf, priorityParams, SORTS, SOURCES, countBy, field, filterPatents, priorityRank, problemOf, sortPatents,
 } from '../lib/patentes';
 
 const PAGE_SIZE = 12;
@@ -152,7 +152,9 @@ const Patentes = () => {
     const query = params.get('q') ?? '';
     const sources = useMemo(() => params.getAll('tipo'), [params]);
     const protections = useMemo(() => params.getAll('proteccion'), [params]);
-    const priorities = useMemo(() => params.getAll('prioridad'), [params]);
+    const priorityValues = useMemo(() => params.getAll('prioridad'), [params]);
+    const priorities = useMemo(() => effectivePriorities(priorityValues), [priorityValues]);
+    const priorityIsDefault = priorityValues.length === 0;
     const areas = useMemo(() => params.getAll('area'), [params]);
     const sort = SORTS.some((s) => s.value === params.get('orden')) ? params.get('orden') : DEFAULT_SORT;
 
@@ -168,6 +170,15 @@ const Patentes = () => {
         next.delete(key);
         (values.includes(value) ? values.filter((v) => v !== value) : [...values, value]).forEach((v) => next.append(key, v));
     });
+    // Priority starts on «Alta» + «Media» (see lib/patentes.js); choosing another set is stored in the URL.
+    const togglePriority = (value) => {
+        const chosen = priorities.includes(value) ? priorities.filter((v) => v !== value) : [...priorities, value];
+        update((next) => {
+            next.delete('prioridad');
+            priorityParams(chosen).forEach((v) => next.append('prioridad', v));
+        });
+    };
+    const showAllPriorities = () => update((next) => { next.delete('prioridad'); next.append('prioridad', 'todas'); });
     const clearAll = () => {
         setParams(sort === DEFAULT_SORT ? {} : { orden: sort }, { replace: true });
         headingRef.current?.focus({ preventScroll: true });
@@ -193,7 +204,7 @@ const Patentes = () => {
         update((next) => (n > 1 ? next.set('pagina', String(n)) : next.delete('pagina')), { keepPage: true });
         resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    const activeCount = [query, ...sources, ...protections, ...priorities, ...areas].filter(Boolean).length;
+    const activeCount = [query, ...sources, ...protections, ...areas].filter(Boolean).length + (priorityIsDefault ? 0 : 1);
     const one = filtered.length === 1;
 
     return (
@@ -267,7 +278,7 @@ const Patentes = () => {
                                 <FilterGroup title="Prioridad" hint="Según el puntaje de priorización.">
                                     <div className="flex flex-wrap gap-2">
                                         {PRIORITIES.map((value) => (
-                                            <Chip key={value} pressed={priorities.includes(value)} onClick={() => toggleMulti('prioridad', value)} count={priorityCounts.get(value) ?? 0}>
+                                            <Chip key={value} pressed={priorities.includes(value)} onClick={() => togglePriority(value)} count={priorityCounts.get(value) ?? 0}>
                                                 <LevelDots rank={priorityRank(value)} />{value}
                                             </Chip>
                                         ))}
@@ -315,6 +326,13 @@ const Patentes = () => {
                                 </label>
                             </div>
 
+                            {priorityIsDefault && (
+                                <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-sem-area-line bg-sem-area-bg px-3.5 py-2.5 text-sm text-blue-900">
+                                    <span aria-hidden="true">⭐</span>
+                                    <span>Mostrando los más patentables: prioridad <strong>{DEFAULT_PRIORITIES.join(' y ')}</strong>.</span>
+                                    <button type="button" onClick={showAllPriorities} className="link-action focus-ring rounded">Ver todos</button>
+                                </p>
+                            )}
                             {activeCount > 0 && (
                                 <div className="flex items-center gap-2 mb-4">
                                     <button type="button" onClick={clearAll} className="link-action focus-ring rounded">Limpiar filtros</button>

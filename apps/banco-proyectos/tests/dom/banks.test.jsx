@@ -4,8 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { mockDataFetch, renderApp } from './helpers.jsx';
 
 const PATENTES = [
-    { id: 'SBC-1', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Nodos sin batería de prueba', proteccion: 'Patente de invención', data: { Puntaje: 80, 'Qué se podría proteger': 'Un circuito secreto' } },
-    { id: 'proj_001', source: 'linea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Línea de monitoreo de prueba', proteccion: 'Modelo de utilidad', data: { Puntaje: 60 } },
+    { id: 'SBC-1', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Nodos sin batería de prueba', proteccion: 'Patente de invención', data: { Puntaje: 80, Prioridad: 'Alta', 'Qué se podría proteger': 'Un circuito secreto' } },
+    { id: 'proj_001', source: 'linea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Línea de monitoreo de prueba', proteccion: 'Modelo de utilidad', data: { Puntaje: 60, Prioridad: 'Media' } },
+    { id: 'SBC-9', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Idea de baja prioridad de prueba', proteccion: 'Modelo de utilidad', data: { Puntaje: 30, Prioridad: 'Baja' } },
 ];
 const USER = { uid: 'u1', email: 'ana@unimayor.edu.co', name: 'Ana Pérez', photo: null };
 const as = (status) => { globalThis.__authState = { status, user: status === 'ready' ? USER : null }; };
@@ -77,6 +78,18 @@ describe('after registering', () => {
         expect(screen.getByText('Un circuito secreto')).toBeTruthy();
         await userEvent.click(screen.getByRole('link', { name: /Volver a la lista/ }));
         expect(await screen.findByText('Línea de monitoreo de prueba')).toBeTruthy();
+    });
+
+    it('/patentes starts on the most patentable projects (Alta + Media) and «Ver todos» shows the rest', async () => {
+        as('ready');
+        globalThis.__loadBank = () => Promise.resolve(PATENTES);
+        await renderApp('/patentes');
+        expect(await screen.findByText('Nodos sin batería de prueba')).toBeTruthy();
+        expect(screen.queryByText('Idea de baja prioridad de prueba')).toBeNull();
+        expect(screen.getByText(/Mostrando los más patentables/)).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: 'Ver todos' }));
+        expect(await screen.findByText('Idea de baja prioridad de prueba')).toBeTruthy();
+        expect(screen.queryByText(/Mostrando los más patentables/)).toBeNull();
     });
 
     it('shows who is signed in and signs out', async () => {
