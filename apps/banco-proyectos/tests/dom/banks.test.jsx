@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { mockDataFetch, renderApp } from './helpers.jsx';
 
 const PATENTES = [
-    { id: 'SBC-1', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Nodos sin batería de prueba', proteccion: 'Patente de invención', data: { Puntaje: 80, Prioridad: 'Alta', 'Qué se podría proteger': 'Un circuito secreto' } },
-    { id: 'proj_001', source: 'linea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Línea de monitoreo de prueba', proteccion: 'Modelo de utilidad', data: { Puntaje: 60, Prioridad: 'Media' } },
-    { id: 'SBC-9', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Idea de baja prioridad de prueba', proteccion: 'Modelo de utilidad', data: { Puntaje: 30, Prioridad: 'Baja' } },
+    { id: 'SBC-1', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Nodos sin batería de prueba', proteccion: 'Patente de invención', probabilidad: 'Alta', indice: 80, anterioridades: { resultados: 1200, exactas: 0, cercanas: [{ titulo: 'Sensor de prueba cercano', fecha: '2019-05-01', titular: 'Empresa Ejemplo' }] }, data: { Puntaje: 80, 'Qué se podría proteger': 'Un circuito secreto' } },
+    { id: 'proj_001', source: 'linea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Línea de monitoreo de prueba', proteccion: 'Modelo de utilidad', probabilidad: 'Media', indice: 60, data: { Puntaje: 60 } },
+    { id: 'SBC-9', source: 'idea', area: 'SBC-IoT', familia: 'IoT y sistemas embebidos', titulo: 'Idea de baja prioridad de prueba', proteccion: 'Modelo de utilidad', probabilidad: 'Baja', indice: 30, data: { Puntaje: 30 } },
 ];
 const USER = { uid: 'u1', email: 'ana@unimayor.edu.co', name: 'Ana Pérez', photo: null };
 const as = (status) => { globalThis.__authState = { status, user: status === 'ready' ? USER : null }; };
@@ -76,20 +76,24 @@ describe('after registering', () => {
         await userEvent.click(within(card).getByRole('link', { name: /Ver detalle/ }));
         expect(await screen.findByRole('heading', { level: 1, name: /Nodos sin batería de prueba/ })).toBeTruthy();
         expect(screen.getByText('Un circuito secreto')).toBeTruthy();
+        expect(screen.getByRole('heading', { level: 2, name: /Búsqueda de anterioridades/ })).toBeTruthy();
+        expect(screen.getByText(/Sensor de prueba cercano · Empresa Ejemplo · 2019/)).toBeTruthy();
+        expect(screen.getByText(/Ninguna patente usa literalmente/)).toBeTruthy();
         await userEvent.click(screen.getByRole('link', { name: /Volver a la lista/ }));
         expect(await screen.findByText('Línea de monitoreo de prueba')).toBeTruthy();
     });
 
-    it('/patentes starts on the most patentable projects (Alta + Media) and «Ver todos» shows the rest', async () => {
+    it('/patentes lists every selected project, most probable first, and filters by probability', async () => {
         as('ready');
         globalThis.__loadBank = () => Promise.resolve(PATENTES);
         await renderApp('/patentes');
         expect(await screen.findByText('Nodos sin batería de prueba')).toBeTruthy();
-        expect(screen.queryByText('Idea de baja prioridad de prueba')).toBeNull();
-        expect(screen.getByText(/Mostrando los más patentables/)).toBeTruthy();
-        await userEvent.click(screen.getByRole('button', { name: 'Ver todos' }));
-        expect(await screen.findByText('Idea de baja prioridad de prueba')).toBeTruthy();
-        expect(screen.queryByText(/Mostrando los más patentables/)).toBeNull();
+        expect(screen.getByText('Idea de baja prioridad de prueba')).toBeTruthy();
+        const titles = screen.getAllByRole('article').map((card) => within(card).getByRole('heading', { level: 3 }).textContent);
+        expect(titles).toEqual(['Nodos sin batería de prueba', 'Línea de monitoreo de prueba', 'Idea de baja prioridad de prueba']);
+        await userEvent.click(screen.getByRole('button', { name: /^Baja/ }));
+        expect(screen.queryByText('Nodos sin batería de prueba')).toBeNull();
+        expect(screen.getByText('Idea de baja prioridad de prueba')).toBeTruthy();
     });
 
     it('shows who is signed in and signs out', async () => {

@@ -17,7 +17,7 @@ import ProjectDetail from './ProjectDetail';
 const IdeaDetail = ({ item }) => {
     const { projects } = useProjectsIndex();
     const emoji = useMemo(() => buildEmojiResolver(projects)(item), [projects, item]);
-    const priority = field(item, 'Prioridad');
+    const probability = item.probabilidad;
     const problem = field(item, 'Problema');
     useDocumentTitle(item.titulo);
     return (
@@ -41,10 +41,10 @@ const IdeaDetail = ({ item }) => {
                                 <span className="sr-only">Protección: </span>{item.proteccion}
                             </span>
                         )}
-                        {priority && (
-                            <span className="badge badge-level" data-tip={`Prioridad ${priority.toLowerCase()}`}>
-                                <LevelDots rank={priorityRank(priority)} />
-                                <span className="sr-only">Prioridad: </span>{priority}
+                        {probability && (
+                            <span className="badge badge-level" data-tip={`Probabilidad ${probability.toLowerCase()} de ser patentable`}>
+                                <LevelDots rank={priorityRank(probability)} />
+                                <span className="sr-only">Probabilidad de patente: </span>{probability}
                             </span>
                         )}
                         <span className="badge badge-tone">{SOURCES[item.source]}</span>

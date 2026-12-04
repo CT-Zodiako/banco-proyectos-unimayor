@@ -3,7 +3,7 @@
 //   GOOGLE_APPLICATION_CREDENTIALS=<key.json> node scripts/import-banks.mjs --write
 // The data is read from a PRIVATE folder outside the repository (default ~/banco-proyectos-privado, or --dir <path>) with:
 //   projects.json, projects-index.json, finder-revistas.json, finder-eventos.json, patentes.json
-// (patentes.json comes from apps/ideas-api/scripts/xlsx_to_json.py). None of it is ever committed.
+// (patentes.json comes from firebase/scripts/xlsx_to_json.py and the patentability screening, see odd/tasks/patentes-triage.md). None of it is ever committed.
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve, sep } from 'node:path';

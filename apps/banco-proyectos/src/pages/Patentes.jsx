@@ -10,7 +10,7 @@ import { BANKS } from '../lib/banks';
 import { paginate } from '../lib/catalog';
 import { eventsForProjectUrl, wherePublishUrl } from '../lib/links';
 import {
-    DEFAULT_PRIORITIES, DEFAULT_SORT, PRIORITIES, buildEmojiResolver, effectivePriorities, labelOf, priorityParams, SORTS, SOURCES, countBy, field, filterPatents, priorityRank, problemOf, sortPatents,
+    DEFAULT_SORT, PROBABILITIES, buildEmojiResolver, labelOf, SORTS, SOURCES, countBy, field, filterPatents, priorityRank, problemOf, sortPatents,
 } from '../lib/patentes';
 
 const PAGE_SIZE = 12;
@@ -24,7 +24,7 @@ const pageWindow = (page, pages) => {
 export const PatentCard = ({ item, emoji, label }) => {
     const reduceMotion = useReducedMotion();
     const titleId = `patent-title-${item.id}`;
-    const priority = field(item, 'Prioridad');
+    const probability = item.probabilidad;
     const duration = field(item, 'Duración (meses)');
     return (
         <m.article
@@ -65,10 +65,10 @@ export const PatentCard = ({ item, emoji, label }) => {
                         <span className="sr-only">Protección: </span>{item.proteccion}
                     </span>
                 )}
-                {priority && (
-                    <span className="badge badge-level" data-tip={`Prioridad ${priority.toLowerCase()}`}>
-                        <LevelDots rank={priorityRank(priority)} />
-                        <span className="sr-only">Prioridad: </span>{priority}
+                {probability && (
+                    <span className="badge badge-level" data-tip={`Probabilidad ${probability.toLowerCase()} de ser patentable`}>
+                        <LevelDots rank={priorityRank(probability)} />
+                        <span className="sr-only">Probabilidad de patente: </span>{probability}
                     </span>
                 )}
             </div>
@@ -152,9 +152,7 @@ const Patentes = () => {
     const query = params.get('q') ?? '';
     const sources = useMemo(() => params.getAll('tipo'), [params]);
     const protections = useMemo(() => params.getAll('proteccion'), [params]);
-    const priorityValues = useMemo(() => params.getAll('prioridad'), [params]);
-    const priorities = useMemo(() => effectivePriorities(priorityValues), [priorityValues]);
-    const priorityIsDefault = priorityValues.length === 0;
+    const probabilities = useMemo(() => params.getAll('probabilidad'), [params]);
     const areas = useMemo(() => params.getAll('area'), [params]);
     const sort = SORTS.some((s) => s.value === params.get('orden')) ? params.get('orden') : DEFAULT_SORT;
 
@@ -170,15 +168,6 @@ const Patentes = () => {
         next.delete(key);
         (values.includes(value) ? values.filter((v) => v !== value) : [...values, value]).forEach((v) => next.append(key, v));
     });
-    // Priority starts on «Alta» + «Media» (see lib/patentes.js); choosing another set is stored in the URL.
-    const togglePriority = (value) => {
-        const chosen = priorities.includes(value) ? priorities.filter((v) => v !== value) : [...priorities, value];
-        update((next) => {
-            next.delete('prioridad');
-            priorityParams(chosen).forEach((v) => next.append('prioridad', v));
-        });
-    };
-    const showAllPriorities = () => update((next) => { next.delete('prioridad'); next.append('prioridad', 'todas'); });
     const clearAll = () => {
         setParams(sort === DEFAULT_SORT ? {} : { orden: sort }, { replace: true });
         headingRef.current?.focus({ preventScroll: true });
@@ -188,14 +177,14 @@ const Patentes = () => {
     const emojiOf = useMemo(() => buildEmojiResolver(index), [index]);
     const all = useMemo(() => items ?? [], [items]);
     const filtered = useMemo(
-        () => sortPatents(filterPatents(all, { query, sources, protections, priorities, areas }), sort),
-        [all, query, sources, protections, priorities, areas, sort],
+        () => sortPatents(filterPatents(all, { query, sources, protections, probabilities, areas }), sort),
+        [all, query, sources, protections, probabilities, areas, sort],
     );
     // Counts reflect the other filters, so each option tells how many results it would give.
-    const areaCounts = useMemo(() => countBy(filterPatents(all, { query, sources, protections, priorities }), (i) => i.area), [all, query, sources, protections, priorities]);
-    const sourceCounts = useMemo(() => countBy(filterPatents(all, { query, protections, priorities, areas }), (i) => i.source), [all, query, protections, priorities, areas]);
-    const protectionCounts = useMemo(() => countBy(filterPatents(all, { query, sources, priorities, areas }), (i) => i.proteccion), [all, query, sources, priorities, areas]);
-    const priorityCounts = useMemo(() => countBy(filterPatents(all, { query, sources, protections, areas }), (i) => field(i, 'Prioridad')), [all, query, sources, protections, areas]);
+    const areaCounts = useMemo(() => countBy(filterPatents(all, { query, sources, protections, probabilities }), (i) => i.area), [all, query, sources, protections, probabilities]);
+    const sourceCounts = useMemo(() => countBy(filterPatents(all, { query, protections, probabilities, areas }), (i) => i.source), [all, query, protections, probabilities, areas]);
+    const protectionCounts = useMemo(() => countBy(filterPatents(all, { query, sources, probabilities, areas }), (i) => i.proteccion), [all, query, sources, probabilities, areas]);
+    const probabilityCounts = useMemo(() => countBy(filterPatents(all, { query, sources, protections, areas }), (i) => i.probabilidad), [all, query, sources, protections, areas]);
     const allAreas = useMemo(() => [...countBy(all, (i) => i.area).keys()].sort((a, b) => a.localeCompare(b, 'es')), [all]);
     const allProtections = useMemo(() => [...countBy(all, (i) => i.proteccion).keys()].sort((a, b) => a.localeCompare(b, 'es')), [all]);
 
@@ -204,7 +193,7 @@ const Patentes = () => {
         update((next) => (n > 1 ? next.set('pagina', String(n)) : next.delete('pagina')), { keepPage: true });
         resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    const activeCount = [query, ...sources, ...protections, ...areas].filter(Boolean).length + (priorityIsDefault ? 0 : 1);
+    const activeCount = [query, ...sources, ...protections, ...probabilities, ...areas].filter(Boolean).length;
     const one = filtered.length === 1;
 
     return (
@@ -215,7 +204,7 @@ const Patentes = () => {
                     {items ? <><strong className="text-institutional-blue">{items.length} proyectos</strong> con potencial de protección · acceso restringido</> : 'Cargando…'}
                 </p>
                 <p className="mt-1.5 max-w-[62ch] text-[14.5px] text-gray-700">
-                    Ideas del laboratorio y líneas de investigación con potencial de patente. Elige un tipo, una protección o un área y abre un proyecto para ver su detalle.
+                    Los proyectos con mayor probabilidad de ser patentables, según su puntaje y una búsqueda de anterioridades. Elige una probabilidad, un tipo o un área y abre un proyecto para ver su detalle.
                 </p>
             </div>
 
@@ -248,7 +237,7 @@ const Patentes = () => {
                                     <h2 className="text-lg font-extrabold text-gray-900">Filtros</h2>
                                     <span className={activeCount > 0 ? 'count-badge' : 'count-pill'}>{activeCount > 0 ? `${activeCount} activos` : 'Sin filtros activos'}</span>
                                 </div>
-                                <p className="mb-4 text-[13px] text-sem-text-2">Combina búsqueda, tipo, protección, prioridad y área. Los números indican cuántos proyectos hay en cada opción.</p>
+                                <p className="mb-4 text-[13px] text-sem-text-2">Combina búsqueda, tipo, protección, probabilidad y área. Los números indican cuántos proyectos hay en cada opción.</p>
 
                                 <div>
                                     <label htmlFor="patent-search" className="field-label">Buscar</label>
@@ -267,7 +256,7 @@ const Patentes = () => {
                                     </div>
                                 </div>
 
-                                <FilterGroup title="Tipo" hint="Idea del laboratorio o línea de un proyecto.">
+                                <FilterGroup title="Tipo" hint="Idea nueva o línea de un proyecto de investigación.">
                                     <div className="flex flex-wrap gap-2">
                                         {Object.entries(SOURCES).map(([value, label]) => (
                                             <Chip key={value} pressed={sources.includes(value)} onClick={() => toggleMulti('tipo', value)} count={sourceCounts.get(value) ?? 0}>{label}</Chip>
@@ -275,10 +264,10 @@ const Patentes = () => {
                                     </div>
                                 </FilterGroup>
 
-                                <FilterGroup title="Prioridad" hint="Según el puntaje de priorización.">
+                                <FilterGroup title="Probabilidad de patente" hint="Según el puntaje y la búsqueda de anterioridades.">
                                     <div className="flex flex-wrap gap-2">
-                                        {PRIORITIES.map((value) => (
-                                            <Chip key={value} pressed={priorities.includes(value)} onClick={() => togglePriority(value)} count={priorityCounts.get(value) ?? 0}>
+                                        {PROBABILITIES.map((value) => (
+                                            <Chip key={value} pressed={probabilities.includes(value)} onClick={() => toggleMulti('probabilidad', value)} count={probabilityCounts.get(value) ?? 0}>
                                                 <LevelDots rank={priorityRank(value)} />{value}
                                             </Chip>
                                         ))}
@@ -326,13 +315,6 @@ const Patentes = () => {
                                 </label>
                             </div>
 
-                            {priorityIsDefault && (
-                                <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-sem-area-line bg-sem-area-bg px-3.5 py-2.5 text-sm text-blue-900">
-                                    <span aria-hidden="true">⭐</span>
-                                    <span>Mostrando los más patentables: prioridad <strong>{DEFAULT_PRIORITIES.join(' y ')}</strong>.</span>
-                                    <button type="button" onClick={showAllPriorities} className="link-action focus-ring rounded">Ver todos</button>
-                                </p>
-                            )}
                             {activeCount > 0 && (
                                 <div className="flex items-center gap-2 mb-4">
                                     <button type="button" onClick={clearAll} className="link-action focus-ring rounded">Limpiar filtros</button>

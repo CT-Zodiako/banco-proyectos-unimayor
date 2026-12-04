@@ -1,31 +1,15 @@
 // Pure helpers of the patent bank («Proyectos de patentes»): field access, filters, sorting, paging.
 // An item is { id, source: 'idea' | 'linea', area, familia, titulo, proteccion, data: { <spreadsheet column>: text } }.
-export const SOURCES = { idea: 'Idea del laboratorio', linea: 'Línea de investigación' };
-export const PRIORITIES = ['Alta', 'Media', 'Baja'];
-// The list starts on the most patentable projects: «Alta» and «Media». `prioridad=todas` in the URL shows every priority.
-export const DEFAULT_PRIORITIES = ['Alta', 'Media'];
-export const ALL_PRIORITIES = 'todas';
-
-// Priorities in the URL → priorities to filter by ([] = no priority filter).
-export const effectivePriorities = (values) => {
-    if (values.includes(ALL_PRIORITIES)) return [];
-    return values.length ? values : DEFAULT_PRIORITIES;
-};
-
-// The URL values to store for a chosen list; the default list and «no filter» are stored in their short forms.
-export const priorityParams = (chosen) => {
-    const same = (a, b) => a.length === b.length && a.every((v) => b.includes(v));
-    if (same(chosen, DEFAULT_PRIORITIES)) return [];
-    if (chosen.length === 0 || chosen.length === PRIORITIES.length) return [ALL_PRIORITIES];
-    return chosen;
-};
-
+export const SOURCES = { idea: 'Idea nueva', linea: 'Línea de investigación' };
+// Probability that the project is patentable, from the prior-art screening (see odd/tasks/patentes-triage.md).
+export const PROBABILITIES = ['Alta', 'Media', 'Baja'];
 export const SORTS = [
+    { value: 'probabilidad', label: 'Mayor probabilidad' },
     { value: 'puntaje', label: 'Mayor puntaje' },
     { value: 'titulo', label: 'Título (A-Z)' },
     { value: 'id', label: 'Código' },
 ];
-export const DEFAULT_SORT = 'puntaje';
+export const DEFAULT_SORT = 'probabilidad';
 
 export const normalize = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -42,11 +26,11 @@ export const priorityRank = (priority) => ({ Alta: 3, Media: 2, Baja: 1 })[prior
 export const scoreOf = (item) => Number.parseFloat(field(item, 'Puntaje')) || 0;
 export const problemOf = (item) => field(item, 'Problema', 'Problema científico');
 
-export const filterPatents = (items, { query = '', sources = [], protections = [], priorities = [], areas = [] } = {}) => {
+export const filterPatents = (items, { query = '', sources = [], protections = [], probabilities = [], areas = [] } = {}) => {
     const q = normalize(query).trim();
     return items.filter((item) => (!sources.length || sources.includes(item.source))
         && (!protections.length || protections.includes(item.proteccion))
-        && (!priorities.length || priorities.includes(field(item, 'Prioridad')))
+        && (!probabilities.length || probabilities.includes(item.probabilidad))
         && (!areas.length || areas.includes(item.area))
         && (!q || normalize(`${item.id} ${item.titulo} ${item.area} ${item.familia} ${problemOf(item)} ${field(item, 'Tecnologías clave')}`).includes(q)));
 };
@@ -55,7 +39,9 @@ export const sortPatents = (items, sort) => {
     const list = [...items];
     if (sort === 'titulo') return list.sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'));
     if (sort === 'id') return list.sort((a, b) => a.source.localeCompare(b.source) || a.id.localeCompare(b.id, 'es', { numeric: true }));
-    return list.sort((a, b) => scoreOf(b) - scoreOf(a) || a.id.localeCompare(b.id, 'es', { numeric: true }));
+    if (sort === 'puntaje') return list.sort((a, b) => scoreOf(b) - scoreOf(a) || a.id.localeCompare(b.id, 'es', { numeric: true }));
+    // «probabilidad»: the screening index (probability of being patentable), then the score
+    return list.sort((a, b) => (b.indice ?? 0) - (a.indice ?? 0) || scoreOf(b) - scoreOf(a) || a.id.localeCompare(b.id, 'es', { numeric: true }));
 };
 
 // Counts of each value of `pick(item)`, sorted by name.

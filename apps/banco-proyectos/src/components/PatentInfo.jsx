@@ -37,6 +37,7 @@ const SECTIONS = [
 const patentStats = (item) => {
     const trl = field(item, 'TRL') || (field(item, 'TRL inicial') && `${field(item, 'TRL inicial')} → ${field(item, 'TRL objetivo')}`);
     return [
+        ['Probabilidad', item.probabilidad && `${item.probabilidad} de ser patentable`, ShieldCheck, 'green', 'Probabilidad de patente, según el puntaje y la búsqueda de anterioridades'],
         ['Puntaje', field(item, 'Puntaje'), Gauge, 'blue', 'Puntaje de priorización (0-100)'],
         ['Potencial', field(item, 'Potencial (1-5)') && `${field(item, 'Potencial (1-5)')} de 5`, Lightbulb, 'amber', 'Potencial de protección (1-5)'],
         ['Afinidad', field(item, 'Afinidad (1-5)') && `${field(item, 'Afinidad (1-5)')} de 5`, Target, 'teal', 'Afinidad con el laboratorio (1-5)'],
@@ -62,6 +63,35 @@ export const StatTiles = ({ item }) => (
     </ul>
 );
 
+// Result of the prior-art screening (Google Patents): how many patents share the project's exact key phrases and the closest ones.
+const PriorArt = ({ info }) => (
+    <section aria-labelledby="pat-prior" className={`rounded-2xl border border-gray-200 border-l-4 ${TONES.teal.card} shadow-sm p-5 min-w-0`}>
+        <h2 id="pat-prior" className="text-lg font-bold text-gray-900 flex items-center gap-2">
+            <span className={`grid h-8 w-8 flex-none place-items-center rounded-lg ${TONES.teal.chip}`} aria-hidden="true"><Search size={18} /></span>
+            🔎 Búsqueda de anterioridades
+        </h2>
+        <p className="mt-1 text-[13.5px] text-sem-text-2">Revisión previa en Google Patents; no reemplaza un estudio de patentabilidad.</p>
+        <p className="mt-3 text-[15px] text-gray-800">
+            {info.exactas > 0
+                ? <>Hay <strong>{info.exactas.toLocaleString('es-CO')}</strong> patentes que usan literalmente las frases clave del proyecto.</>
+                : <>Ninguna patente usa literalmente las frases clave del proyecto.</>}
+            {' '}Documentos relacionados en la búsqueda: <strong>{(info.resultados ?? 0).toLocaleString('es-CO')}</strong>.
+        </p>
+        {info.cercanas?.length > 0 && (
+            <>
+                <h3 className="mt-3 text-sm font-bold text-gray-900">Las más cercanas</h3>
+                <ul className="mt-1 space-y-1 text-sm text-gray-700">
+                    {info.cercanas.map((c) => (
+                        <li key={`${c.titulo}-${c.fecha}`} className="[overflow-wrap:anywhere]">
+                            {c.titulo}{c.titular ? ` · ${c.titular}` : ''}{c.fecha ? ` · ${String(c.fecha).slice(0, 4)}` : ''}
+                        </li>
+                    ))}
+                </ul>
+            </>
+        )}
+    </section>
+);
+
 // The patent-specific sections. For a line (whose project page already has hardware, software and objectives) those three are left out.
 export const PatentSections = ({ item }) => {
     const sections = SECTIONS
@@ -70,6 +100,7 @@ export const PatentSections = ({ item }) => {
         .filter((s) => s.text);
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-5">
+            {item.anterioridades && <PriorArt info={item.anterioridades} />}
             {sections.map(({ title, help, Icon, tone, text, key }) => (
                 <section key={key} aria-labelledby={`pat-${key}`} className={`rounded-2xl border border-gray-200 border-l-4 ${TONES[tone].card} shadow-sm p-5 min-w-0`}>
                     <div className="mb-3">
