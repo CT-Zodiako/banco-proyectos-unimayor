@@ -16,8 +16,9 @@ import { Mail, Globe, MapPin } from 'lucide-react';
 
 // Every page but Home and the shell of /proyectos (title, summary, loading state; its results are a chunk) is its own chunk (src/lib/routeChunks.js), downloaded when its route opens. The event and journal
 // data (hundreds of KB to a few MB of JSON) is only downloaded when each finder is opened.
-// The two private banks need an institutional account: «Proyectos de investigación» (the project catalog) and «Proyectos de patentes».
-const Private = ({ bank = 'investigacion', children }) => <RequireInstitutional bank={bank}>{children}</RequireInstitutional>;
+// Everything but Home, «Acerca» and «Contacto» needs an institutional account: the two private banks («Proyectos de investigación»,
+// «Proyectos de patentes») and the tools (events, journals, saved opportunities). `title` names the sign-in screen of a page that is not a bank.
+const Private = ({ bank = 'investigacion', title, children }) => <RequireInstitutional bank={bank} title={title}>{children}</RequireInstitutional>;
 
 const { Proyecto, Comparar, Acerca, Contacto, Oportunidades, Eventos, DondePublicar, Patentes, Patente } = ROUTE_PAGES;
 
@@ -120,12 +121,12 @@ function App() {
                             <Route path="/proyecto/:id" element={<Private><RouteLoader what="el proyecto"><Proyecto /></RouteLoader></Private>} />
                             <Route path="/acerca" element={<RouteLoader what="la página"><Acerca /></RouteLoader>} />
                             <Route path="/contacto" element={<RouteLoader what="la página"><Contacto /></RouteLoader>} />
-                            <Route path="/oportunidades" element={<RouteLoader what="sus oportunidades"><Oportunidades /></RouteLoader>} />
+                            <Route path="/oportunidades" element={<Private title="Mis oportunidades"><RouteLoader what="sus oportunidades"><Oportunidades /></RouteLoader></Private>} />
                             <Route path="/patentes" element={<Private bank="patentes"><RouteLoader what="los proyectos de patentes"><Patentes /></RouteLoader></Private>} />
                             <Route path="/patente/:id" element={<Private bank="patentes"><RouteLoader what="el proyecto"><Patente /></RouteLoader></Private>} />
-                            <Route path={EVENTS_URL} element={<RouteLoader what="los eventos"><Eventos /></RouteLoader>} />
+                            <Route path={EVENTS_URL} element={<Private title="Eventos académicos"><RouteLoader what="los eventos"><Eventos /></RouteLoader></Private>} />
                             <Route path={LEGACY_EVENTS_PATH} element={<LegacyRedirect to={EVENTS_URL} />} />
-                            <Route path={PUBLISH_URL} element={<RouteLoader what="las revistas"><DondePublicar /></RouteLoader>} />
+                            <Route path={PUBLISH_URL} element={<Private title="Dónde publicar"><RouteLoader what="las revistas"><DondePublicar /></RouteLoader></Private>} />
                             <Route path={LEGACY_PUBLISH_PATH} element={<LegacyRedirect to={PUBLISH_URL} />} />
                             <Route path="*" element={<NotFound />} />
                         </Routes>

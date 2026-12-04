@@ -126,24 +126,64 @@ describe('after registering', () => {
     });
 });
 
-describe('the rest of the app stays public', () => {
-    it('Home and the event finder open without a session', async () => {
+describe('Home, «Acerca» and «Contacto» stay public', () => {
+    it.each([['/acerca', /sobre/i], ['/contacto', /contacto/i]])('%s opens without a session', async (url, heading) => {
         as('anon');
         mockDataFetch();
-        await renderApp('/eventos');
-        expect(await screen.findByRole('heading', { level: 1, name: /eventos/i })).toBeTruthy();
+        await renderApp(url);
+        expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeTruthy();
         expect(screen.queryByText('Ingresa con tu correo institucional')).toBeNull();
-        await waitFor(() => expect(screen.queryByRole('button', { name: 'Continuar con Google' })).toBeNull());
     });
 
     it('the main navigation names the two banks', async () => {
         as('anon');
         mockDataFetch();
-        await renderApp('/eventos');
+        await renderApp('/acerca');
         const nav = screen.getByRole('navigation', { name: 'Principal' });
         expect(within(nav).getByRole('link', { name: 'Proyectos de investigación' }).getAttribute('href')).toBe('/proyectos');
         expect(within(nav).getByRole('link', { name: 'Proyectos de patentes' }).getAttribute('href')).toBe('/patentes');
         expect(within(nav).queryByRole('link', { name: /Banco de ideas/ })).toBeNull();
+    });
+});
+
+describe('the tools need an institutional account too', () => {
+    it.each([
+        ['/eventos', 'Eventos académicos'],
+        ['/donde-publicar', 'Dónde publicar'],
+        ['/oportunidades', 'Mis oportunidades'],
+    ])('%s without a session only offers the institutional sign-in', async (url, title) => {
+        as('anon');
+        const signIn = vi.fn();
+        globalThis.__signIn = signIn;
+        const net = mockDataFetch();
+        await renderApp(url);
+        expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
+        expect(screen.getByRole('heading', { level: 2, name: 'Ingresa con tu correo institucional' })).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: 'Continuar con Google' }));
+        expect(signIn).toHaveBeenCalledTimes(1);
+        expect(net.requests.filter((path) => /eventos\.json|publicar-/.test(path))).toEqual([]);
+    });
+
+    it('with a session the event finder opens', async () => {
+        as('ready');
+        mockDataFetch();
+        await renderApp('/eventos');
+        expect(await screen.findByRole('heading', { level: 1, name: /eventos/i })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Continuar con Google' })).toBeNull();
+    });
+
+    it('the global search without a session only offers the sign-in and downloads nothing', async () => {
+        as('anon');
+        const signIn = vi.fn();
+        globalThis.__signIn = signIn;
+        mockDataFetch();
+        await renderApp('/acerca');
+        await userEvent.click(screen.getByRole('button', { name: 'Buscar en todo el sitio' }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText('Ingresa para buscar')).toBeTruthy();
+        expect(within(dialog).queryByRole('combobox')).toBeNull();
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Ingresar con Google' }));
+        expect(signIn).toHaveBeenCalledTimes(1);
     });
 });
 
@@ -185,24 +225,6 @@ describe('the projects are private: public pages never ask for them without a se
 describe('the finders keep working without the private projects', () => {
     // The public JSON no longer carries `projects`: the finders get them from Firestore for a signed-in user, nobody else.
     const withoutProjects = (path, response) => ({ ...response, json: async () => ({ ...(await response.json()), projects: [] }) });
-
-    it('/eventos without a session lists the events and only invites to sign in to pick a project', async () => {
-        as('anon');
-        mockDataFetch(withoutProjects);
-        await renderApp('/eventos');
-        expect(await screen.findByRole('heading', { level: 1, name: /eventos/i })).toBeTruthy();
-        expect(await screen.findByRole('link', { name: 'Ingresar para elegir un proyecto' })).toBeTruthy();
-        expect(screen.queryByLabelText('Proyecto')).toBeNull();
-    });
-
-    it('/donde-publicar without a session shows the journals area and the sign-in invitation instead of an empty picker', async () => {
-        as('anon');
-        mockDataFetch(withoutProjects);
-        await renderApp('/donde-publicar');
-        // (the «project» tab may be the hidden one, so this checks the page content, not what is visible)
-        expect(await screen.findByText(/ingresa con tu correo @unimayor\.edu\.co/)).toBeTruthy();
-        expect(document.getElementById('publicar-picker-select')).toBeNull();
-    });
 
     it('/eventos with a session gets the projects from the private finder documents', async () => {
         as('ready');

@@ -28,8 +28,7 @@ const BENEFITS = [
 ];
 
 // Split layout (design/ingreso-institucional/01-panel-dividido.html): brand and benefits on the left, the sign-in card on the right.
-function GatePanel({ bank, status, onSignIn }) {
-    const { label } = BANKS[bank];
+function GatePanel({ label, status, onSignIn }) {
     useDocumentTitle(label);
     return (
         <div className="my-6 grid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl min-[860px]:grid-cols-[1.05fr_1fr]">
@@ -94,10 +93,10 @@ export function AccountBar({ user, onSignOut }) {
     );
 }
 
-/** Renders `children` only for a signed-in, registered institutional account; otherwise the sign-in panel of `bank`. */
-export default function RequireInstitutional({ bank, children }) {
+/** Renders `children` only for a signed-in, registered institutional account; otherwise the sign-in panel, titled with the bank's label or with `title` (pages that are not a bank). */
+export default function RequireInstitutional({ bank, title, children }) {
     const { status, user, signIn, signOut } = useAuth();
-    if (status !== 'ready') return <GatePanel bank={bank} status={status} onSignIn={signIn} />;
+    if (status !== 'ready') return <GatePanel label={title ?? BANKS[bank].label} status={status} onSignIn={signIn} />;
     return (
         <div>
             <AccountBar user={user} onSignOut={signOut} />

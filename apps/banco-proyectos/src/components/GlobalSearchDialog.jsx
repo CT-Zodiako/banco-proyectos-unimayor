@@ -54,18 +54,21 @@ export default function GlobalSearchDialog({ onClose }) {
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);
     // The projects are private: only searched for a signed-in institutional account.
-    const { status: authStatus } = useAuth({ passive: true });
-    const projectsState = useProjectsIndex({ enabled: authStatus === 'ready' });
+    // The whole search is for signed-in institutional accounts: without a session the dialog only offers the sign-in.
+    const { status: authStatus, signIn } = useAuth({ passive: true });
+    const signedIn = authStatus === 'ready';
+    const gateRef = useRef(null);
+    const projectsState = useProjectsIndex({ enabled: signedIn });
     const { projects } = projectsState;
-    const events = useLazyData(DATA_FILES.eventos, true);
-    const journals = useLazyData(DATA_FILES.catalog, true);
+    const events = useLazyData(DATA_FILES.eventos, signedIn);
+    const journals = useLazyData(DATA_FILES.catalog, signedIn);
     const today = useMemo(() => localIsoDate(new Date()), []);
 
     useEffect(() => {
         const root = document.getElementById('root');
         root?.setAttribute('inert', '');
         document.body.style.overflow = 'hidden';
-        inputRef.current?.focus();
+        (inputRef.current ?? gateRef.current)?.focus();
         return () => {
             root?.removeAttribute('inert');
             document.body.style.overflow = '';
@@ -168,6 +171,19 @@ export default function GlobalSearchDialog({ onClose }) {
                     </button>
                 </div>
 
+                {!signedIn ? (
+                    <div className="space-y-4 px-5 py-8 text-center">
+                        <span aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-2xl">🔐</span>
+                        <div>
+                            <p className="text-lg font-bold text-gray-900">Ingresa para buscar</p>
+                            <p className="mt-1 text-sm text-sem-text-2">La búsqueda de proyectos, eventos y revistas es para la comunidad con correo <strong>@unimayor.edu.co</strong>.</p>
+                        </div>
+                        {authStatus === 'loading'
+                            ? <p role="status" className="text-sm text-gray-700">Verificando tu sesión…</p>
+                            : <button ref={gateRef} type="button" onClick={signIn} className="btn btn-primary btn-lg focus-ring">Ingresar con Google</button>}
+                    </div>
+                ) : (
+                    <>
                 <div className="border-b border-gray-100 px-4 py-3">
                     <label htmlFor={inputId} className="sr-only">Buscar proyectos, eventos o revistas</label>
                     <div className="relative">
@@ -270,6 +286,8 @@ export default function GlobalSearchDialog({ onClose }) {
                         </div>
                     )}
                 </div>
+                    </>
+                )}
             </div>
         </div>,
         document.body,

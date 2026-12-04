@@ -40,7 +40,7 @@ odd/                    feature specifications and decision logs
 | `/patentes` | **«Proyectos de patentes»** (needs sign-in): the ideas and research lines with patent potential, with search, filter and detail |
 | `/acerca`, `/contacto` | Static pages; any other address shows «Página no encontrada» |
 
-Home, the event finder, the journal finder, «Mis oportunidades», «Acerca» and «Contacto» are public; the project bank and the patent bank ask for an `@unimayor.edu.co` account.
+Only Home, «Acerca» and «Contacto» are public. The project bank, the patent bank, the event finder, the journal finder, «Mis oportunidades» and the global search ask for an `@unimayor.edu.co` account (the interface check; the private banks are also protected by the Firestore rules, the public journal and event JSON files are not secret).
 
 The old `/donde-publicar/index.html?p=<id>` and `/eventos/index.html?p=<id>` still work: the router redirects them to the new routes.
 
