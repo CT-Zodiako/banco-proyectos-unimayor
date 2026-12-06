@@ -10,7 +10,7 @@ import { BANKS } from '../lib/banks';
 import { paginate } from '../lib/catalog';
 import { eventsForProjectUrl, wherePublishUrl } from '../lib/links';
 import {
-    DEFAULT_SORT, PROBABILITIES, buildEmojiResolver, labelOf, SORTS, SOURCES, countBy, field, filterPatents, priorityRank, problemOf, sortPatents,
+    DEFAULT_SORT, DURATIONS, FACETS, FACET_KEYS, LEVELS, PROBABILITIES, RISKS, buildEmojiResolver, labelOf, SORTS, SOURCES, countBy, field, filterPatents, priorityRank, problemOf, sortPatents,
 } from '../lib/patentes';
 
 const PAGE_SIZE = 12;
@@ -154,6 +154,7 @@ const Patentes = () => {
     const protections = useMemo(() => params.getAll('proteccion'), [params]);
     const probabilities = useMemo(() => params.getAll('probabilidad'), [params]);
     const areas = useMemo(() => params.getAll('area'), [params]);
+    const facets = useMemo(() => Object.fromEntries(FACET_KEYS.map((key) => [key, params.getAll(key)])), [params]);
     const sort = SORTS.some((s) => s.value === params.get('orden')) ? params.get('orden') : DEFAULT_SORT;
 
     const update = (mutate, { keepPage = false } = {}) => {
@@ -177,15 +178,22 @@ const Patentes = () => {
     const emojiOf = useMemo(() => buildEmojiResolver(index), [index]);
     const all = useMemo(() => items ?? [], [items]);
     const filtered = useMemo(
-        () => sortPatents(filterPatents(all, { query, sources, protections, probabilities, areas }), sort),
-        [all, query, sources, protections, probabilities, areas, sort],
+        () => sortPatents(filterPatents(all, { query, sources, protections, probabilities, areas, facets }), sort),
+        [all, query, sources, protections, probabilities, areas, facets, sort],
     );
     // Counts reflect the other filters, so each option tells how many results it would give.
-    const areaCounts = useMemo(() => countBy(filterPatents(all, { query, sources, protections, probabilities }), (i) => i.area), [all, query, sources, protections, probabilities]);
-    const sourceCounts = useMemo(() => countBy(filterPatents(all, { query, protections, probabilities, areas }), (i) => i.source), [all, query, protections, probabilities, areas]);
-    const protectionCounts = useMemo(() => countBy(filterPatents(all, { query, sources, probabilities, areas }), (i) => i.proteccion), [all, query, sources, probabilities, areas]);
-    const probabilityCounts = useMemo(() => countBy(filterPatents(all, { query, sources, protections, areas }), (i) => i.probabilidad), [all, query, sources, protections, areas]);
+    const areaCounts = useMemo(() => countBy(filterPatents(all, { query, sources, protections, probabilities, facets }), (i) => i.area), [all, query, sources, protections, probabilities, facets]);
+    const sourceCounts = useMemo(() => countBy(filterPatents(all, { query, protections, probabilities, areas, facets }), (i) => i.source), [all, query, protections, probabilities, areas, facets]);
+    const protectionCounts = useMemo(() => countBy(filterPatents(all, { query, sources, probabilities, areas, facets }), (i) => i.proteccion), [all, query, sources, probabilities, areas, facets]);
+    const probabilityCounts = useMemo(() => countBy(filterPatents(all, { query, sources, protections, areas, facets }), (i) => i.probabilidad), [all, query, sources, protections, areas, facets]);
     const allAreas = useMemo(() => [...countBy(all, (i) => i.area).keys()].sort((a, b) => a.localeCompare(b, 'es')), [all]);
+    // Options of each extra facet come from the data; the counts of one facet ignore its own selection.
+    const facetOptions = useMemo(() => Object.fromEntries(FACET_KEYS.map((key) => {
+        const counts = countBy(filterPatents(all, { query, sources, protections, probabilities, areas, facets: { ...facets, [key]: [] } }), FACETS[key].pick);
+        const fixed = { riesgo: RISKS, duracion: DURATIONS, nivel: LEVELS }[key];
+        const names = fixed ?? [...countBy(all, FACETS[key].pick).keys()].sort((a, b) => (key === 'sector' ? (countBy(all, FACETS.sector.pick).get(b) - countBy(all, FACETS.sector.pick).get(a)) : 0) || a.localeCompare(b, 'es'));
+        return [key, names.map((name) => ({ name, count: counts.get(name) ?? 0 }))];
+    })), [all, query, sources, protections, probabilities, areas, facets]);
     const allProtections = useMemo(() => [...countBy(all, (i) => i.proteccion).keys()].sort((a, b) => a.localeCompare(b, 'es')), [all]);
 
     const { items: pageItems, page, pages } = paginate(filtered, params.get('pagina'), PAGE_SIZE);
@@ -193,7 +201,7 @@ const Patentes = () => {
         update((next) => (n > 1 ? next.set('pagina', String(n)) : next.delete('pagina')), { keepPage: true });
         resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    const activeCount = [query, ...sources, ...protections, ...probabilities, ...areas].filter(Boolean).length;
+    const activeCount = [query, ...sources, ...protections, ...probabilities, ...areas, ...FACET_KEYS.flatMap((key) => facets[key])].filter(Boolean).length;
     const one = filtered.length === 1;
 
     return (
@@ -237,7 +245,7 @@ const Patentes = () => {
                                     <h2 className="text-lg font-extrabold text-gray-900">Filtros</h2>
                                     <span className={activeCount > 0 ? 'count-badge' : 'count-pill'}>{activeCount > 0 ? `${activeCount} activos` : 'Sin filtros activos'}</span>
                                 </div>
-                                <p className="mb-4 text-[13px] text-sem-text-2">Combina búsqueda, tipo, protección, probabilidad y área. Los números indican cuántos proyectos hay en cada opción.</p>
+                                <p className="mb-4 text-[13px] text-sem-text-2">Combina búsqueda, tipo, protección, probabilidad, área, familia, nivel, sector, riesgo y duración. Los números indican cuántos proyectos hay en cada opción.</p>
 
                                 <div>
                                     <label htmlFor="patent-search" className="field-label">Buscar</label>
@@ -296,6 +304,15 @@ const Patentes = () => {
                                         })}
                                     </div>
                                 </FilterGroup>
+                                {FACET_KEYS.map((key) => (
+                                    <FilterGroup key={key} title={FACETS[key].title} hint={FACETS[key].hint}>
+                                        <div className="flex flex-wrap gap-2">
+                                            {facetOptions[key].slice(0, key === 'sector' ? 8 : undefined).map(({ name, count }) => (
+                                                <Chip key={name} pressed={facets[key].includes(name)} onClick={() => toggleMulti(key, name)} count={count}>{name}</Chip>
+                                            ))}
+                                        </div>
+                                    </FilterGroup>
+                                ))}
                             </aside>
                         </div>
 

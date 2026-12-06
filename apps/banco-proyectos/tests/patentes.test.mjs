@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { safeHttpsUrl, field, filterPatents, sortPatents, countBy, priorityRank } from '../src/lib/patentes.js';
+import { FACETS, safeHttpsUrl, field, filterPatents, sortPatents, countBy, priorityRank } from '../src/lib/patentes.js';
 
 const A = { id: 'SBC-2', source: 'idea', area: 'SBC-IoT', familia: 'F1', titulo: 'Beta sensor', proteccion: 'Modelo de utilidad', probabilidad: 'Media', indice: 60, data: { Puntaje: '60', Problema: 'Ruido en la medición' } };
 const B = { id: 'SBC-10', source: 'idea', area: 'AIoT', familia: 'F1', titulo: 'Alfa algoritmo', proteccion: 'Patente de invención', probabilidad: 'Alta', indice: 90, data: { Puntaje: '90' } };
@@ -59,4 +59,27 @@ test('only https links to Google Patents are rendered', () => {
     assert.equal(safeHttpsUrl('https://evil.example/patent/US1'), false);
     assert.equal(safeHttpsUrl('javascript:alert(1)'), false);
     assert.equal(safeHttpsUrl(undefined), false);
+});
+
+const LINE = { id: 'proj_1', source: 'linea', familia: 'Salud y bioingeniería', area: 'A', titulo: 'L', data: { Nivel: 'Avanzado', Sector: 'Salud - Equipos hospitalarios', Riesgo: 'Alto', 'Duración (meses)': 24 } };
+const IDEA = { id: 'X-1', source: 'idea', familia: 'IoT y sistemas embebidos', area: 'B', titulo: 'I', data: { Riesgo: 'Bajo', 'Duración (meses)': 12 }, contenido: { nivel: 'Intermedio' } };
+
+test('facets read the same fields for ideas and lines', () => {
+    assert.equal(FACETS.nivel.pick(LINE), 'Avanzado');
+    assert.equal(FACETS.nivel.pick(IDEA), 'Intermedio');
+    assert.equal(FACETS.sector.pick(LINE), 'Salud');
+    assert.equal(FACETS.sector.pick(IDEA), '');
+    assert.equal(FACETS.duracion.pick(LINE), '19 a 24 meses');
+    assert.equal(FACETS.duracion.pick(IDEA), 'Hasta 18 meses');
+    assert.equal(FACETS.riesgo.pick(IDEA), 'Bajo');
+});
+
+test('filtering by the new facets combines with AND and an empty facet keeps everything', () => {
+    const items = [LINE, IDEA];
+    assert.deepEqual(filterPatents(items, { facets: { riesgo: ['Alto'] } }), [LINE]);
+    assert.deepEqual(filterPatents(items, { facets: { familia: ['IoT y sistemas embebidos'], duracion: ['Hasta 18 meses'] } }), [IDEA]);
+    assert.deepEqual(filterPatents(items, { facets: { sector: ['Salud'] } }), [LINE]);
+    assert.deepEqual(filterPatents(items, { facets: { riesgo: ['Alto'], nivel: ['Intermedio'] } }), []);
+    assert.deepEqual(filterPatents(items, { facets: { riesgo: [] } }), items);
+    assert.deepEqual(filterPatents(items, {}), items);
 });

@@ -26,12 +26,33 @@ export const priorityRank = (priority) => ({ Alta: 3, Media: 2, Baja: 1 })[prior
 export const scoreOf = (item) => Number.parseFloat(field(item, 'Puntaje')) || 0;
 export const problemOf = (item) => field(item, 'Problema', 'Problema científico');
 
-export const filterPatents = (items, { query = '', sources = [], protections = [], probabilities = [], areas = [] } = {}) => {
+// Extra facets of the patent bank (ideas and lines share them). `pick(item)` gives the value of the item or '' when it has none
+// (the sector exists only for the research lines, so filtering by it leaves the ideas out).
+const durationBucket = (item) => {
+    const months = Number.parseFloat(field(item, 'Duración (meses)'));
+    if (!Number.isFinite(months)) return '';
+    if (months <= 18) return 'Hasta 18 meses';
+    return months <= 24 ? '19 a 24 meses' : 'Más de 24 meses';
+};
+export const DURATIONS = ['Hasta 18 meses', '19 a 24 meses', 'Más de 24 meses'];
+export const RISKS = ['Bajo', 'Medio', 'Alto'];
+export const LEVELS = ['Intermedio', 'Intermedio-Avanzado', 'Avanzado'];
+export const FACETS = {
+    familia: { title: 'Familia', hint: 'El gran tema técnico del proyecto.', pick: (item) => item.familia ?? '' },
+    nivel: { title: 'Nivel', hint: 'Qué tan avanzado es el proyecto.', pick: (item) => field(item, 'Nivel') || item.contenido?.nivel || '' },
+    sector: { title: 'Sector', hint: 'Dónde se aplica (solo las líneas de investigación lo indican).', pick: (item) => field(item, 'Sector').split(' - ')[0].trim() },
+    riesgo: { title: 'Riesgo', hint: 'Riesgo técnico principal del proyecto.', pick: (item) => field(item, 'Riesgo') },
+    duracion: { title: 'Duración', hint: 'Meses estimados para desarrollarlo.', pick: durationBucket },
+};
+export const FACET_KEYS = Object.keys(FACETS);
+
+export const filterPatents = (items, { query = '', sources = [], protections = [], probabilities = [], areas = [], facets = {} } = {}) => {
     const q = normalize(query).trim();
     return items.filter((item) => (!sources.length || sources.includes(item.source))
         && (!protections.length || protections.includes(item.proteccion))
         && (!probabilities.length || probabilities.includes(item.probabilidad))
         && (!areas.length || areas.includes(item.area))
+        && FACET_KEYS.every((key) => !facets[key]?.length || facets[key].includes(FACETS[key].pick(item)))
         && (!q || normalize(`${item.id} ${item.titulo} ${item.area} ${item.familia} ${problemOf(item)} ${field(item, 'Tecnologías clave')}`).includes(q)));
 };
 

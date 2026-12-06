@@ -172,6 +172,17 @@ describe('the tools need an institutional account too', () => {
         expect(net.requests.filter((path) => /eventos\.json|publicar-/.test(path))).toEqual([]);
     });
 
+    it('the patent catalog offers the extra filters and applies them', async () => {
+        as('ready');
+        mockDataFetch();
+        await renderApp('/patentes?riesgo=Alto');
+        const filters = await screen.findByRole('complementary', { name: 'Filtros' });
+        for (const title of ['Familia', 'Nivel', 'Sector', 'Riesgo', 'Duración']) {
+            expect(within(filters).getByRole('heading', { level: 3, name: title })).toBeTruthy();
+        }
+        expect(within(filters).getByRole('button', { name: /^Alto/ }).getAttribute('aria-pressed')).toBe('true');
+    });
+
     it('with a session the event finder opens', async () => {
         as('ready');
         mockDataFetch();
