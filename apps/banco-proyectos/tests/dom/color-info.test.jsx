@@ -170,16 +170,14 @@ describe('type buttons: Dónde publicar and Ver eventos have their own recogniza
         expect(icons).toEqual([undefined, 'tn-events', 'tn-journals']);
     });
 
-    it('the navbar marks Eventos académicos and Dónde publicar with their hue dot (decorative, the text stays)', async () => {
+    it('every navbar item is a pill with its own emoji (decorative, the text names the link)', async () => {
         mockDataFetch();
         await renderApp('/proyectos');
         const nav = await screen.findByRole('navigation', { name: 'Principal' });
-        const events = within(nav).getByRole('link', { name: 'Eventos académicos' });
-        const publish = within(nav).getByRole('link', { name: 'Dónde publicar' });
-        expect(events.querySelector('.nav-dot').className).toContain('tn-events');
-        expect(publish.querySelector('.nav-dot').className).toContain('tn-journals');
-        expect(events.querySelector('.nav-dot').getAttribute('aria-hidden')).toBe('true');
-        expect(within(nav).getByRole('link', { name: 'Proyectos de investigación' }).querySelector('.nav-dot')).toBeNull();
+        for (const [name, emoji] of [['Proyectos de investigación', '🔬'], ['Proyectos de patentes', '💡'], ['Eventos académicos', '📅'], ['Dónde publicar', '📚'], ['Mis oportunidades', '⭐']]) {
+            const icon = within(nav).getByRole('link', { name }).querySelector('span[aria-hidden]');
+            expect(icon.textContent).toBe(emoji);
+        }
     });
 
     it('the project slide-over tabs take the hue of their tab and the global search badges the hue of their type', async () => {

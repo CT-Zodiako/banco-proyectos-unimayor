@@ -243,19 +243,19 @@ describe('main navigation', () => {
         mockDataFetch();
         await renderApp('/eventos');
         await screen.findByRole('region', { name: 'Eventos encontrados' });
-        expect(current()).toEqual(['Eventos académicos']);
+        expect(current()).toEqual(['📅Eventos académicos']);
     });
 
     it('marks «Proyectos» on a project page and nothing in the nav on a page without item', async () => {
         mockDataFetch();
         await renderApp('/proyecto/proj_001');
         await screen.findByRole('heading', { level: 1, name: /Proyecto de prueba 1 de SBC-IoT/ });
-        expect(current()).toEqual(['Proyectos de investigación']);
+        expect(current()).toEqual(['🔬Proyectos de investigación']);
     });
 
     it('marks Mis oportunidades', async () => {
         mockDataFetch();
         await renderApp('/oportunidades');
-        expect(current()).toEqual(['Mis oportunidades']);
+        expect(current()).toEqual(['⭐Mis oportunidades']);
     });
 });

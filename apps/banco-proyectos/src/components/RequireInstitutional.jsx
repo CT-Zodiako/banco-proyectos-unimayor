@@ -35,17 +35,17 @@ function GatePanel({ label, status, onSignIn }) {
             <section aria-label="Qué es el banco" className="relative flex flex-col justify-center gap-6 overflow-hidden bg-gradient-to-br from-institutional-blue via-[#0B5BB5] to-blue-600 px-7 py-10 text-white min-[860px]:px-12 min-[860px]:py-16">
                 <span aria-hidden="true" className="pointer-events-none absolute -right-32 -top-28 h-[380px] w-[380px] rounded-full bg-institutional-yellow/15" />
                 <span aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-24 h-[280px] w-[280px] rounded-full bg-white/10" />
-                <p className="relative m-0 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[13px] font-bold">
+                <p className="relative m-0 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[14px] font-bold">
                     <Lock size={14} aria-hidden="true" /> Acceso institucional
                 </p>
                 <h1 className="relative m-0 text-[34px] font-extrabold leading-[1.15] min-[860px]:text-[40px] max-w-[16ch]">{label}</h1>
-                <p className="relative m-0 max-w-[44ch] text-[17px] text-blue-100">
+                <p className="relative m-0 max-w-[44ch] text-[19px] text-blue-100">
                     Tus ideas de investigación, <strong className="text-institutional-yellow">en un solo lugar</strong>. Solo para la comunidad de la institución.
                 </p>
                 <ul className="relative m-0 grid list-none gap-3.5 p-0">
                     {BENEFITS.map(([emoji, text]) => (
-                        <li key={text} className="flex items-center gap-3.5 text-base">
-                            <span aria-hidden="true" className="grid h-[42px] w-[42px] flex-none place-items-center rounded-xl bg-white/15 text-xl">{emoji}</span>
+                        <li key={text} className="flex items-center gap-4 text-[18px] font-medium leading-snug">
+                            <span aria-hidden="true" className="grid h-[54px] w-[54px] flex-none place-items-center rounded-2xl border border-white/25 bg-white/20 text-[30px] shadow-sm">{emoji}</span>
                             {text}
                         </li>
                     ))}

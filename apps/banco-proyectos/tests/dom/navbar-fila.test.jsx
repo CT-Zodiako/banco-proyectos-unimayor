@@ -47,12 +47,10 @@ describe('Navbar: one row from 1280px', () => {
         const nav = await open();
         const current = within(nav).getByRole('link', { name: 'Proyectos de investigación' });
         expect(current.getAttribute('aria-current')).toBe('page');
-        expect(classes(current)).toContain('border-b-white');
+        expect(classes(current)).toContain('bg-white');
         for (const name of ['Proyectos de investigación', 'Proyectos de patentes', 'Eventos académicos', 'Dónde publicar', 'Mis oportunidades']) {
             const link = within(nav).getByRole('link', { name });
             expect(classes(link)).toContain('min-[1024px]:max-[1535px]:px-2.5');
         }
-        expect(within(nav).getByRole('link', { name: 'Eventos académicos' }).querySelector('.nav-dot.tn-events')).toBeTruthy();
-        expect(within(nav).getByRole('link', { name: 'Dónde publicar' }).querySelector('.nav-dot.tn-journals')).toBeTruthy();
     });
 });
