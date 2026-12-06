@@ -84,11 +84,11 @@ function GatePanel({ label, status, onSignIn }) {
     );
 }
 
-// Two equal pills centered under the header: the signed-in email (translucent green) and the sign-out button (translucent red).
+// Two equal pills under the header, email on the left and sign-out on the right: the signed-in email (translucent green) and the sign-out button (translucent red).
 const PILL = 'inline-flex min-h-[52px] min-w-[240px] items-center justify-center gap-2.5 rounded-2xl border px-5 py-2.5 text-[17px] shadow-sm';
 export function AccountBar({ user, onSignOut }) {
     return (
-        <div className="-mb-3 mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6">
+        <div className="mb-5 mt-5 flex flex-wrap items-center justify-between gap-3 sm:mt-6">
             <p className={`${PILL} border-emerald-500/40 bg-emerald-500/15 text-emerald-950`}>
                 <span aria-hidden="true" className="text-xl">👤</span>
                 <span className="min-w-0 [overflow-wrap:anywhere]">Sesión de <strong>{user.email}</strong></span>
