@@ -15,19 +15,19 @@ const open = async () => {
 };
 
 describe('Navbar: one row from 1280px', () => {
-    it('the institution name can shrink and truncate (from 1280px, where the header is one row), and the full name stays in a title', async () => {
+    it('the institution name is never cut, and the full name stays in a title', async () => {
         const nav = await open();
         const name = within(nav).getByText(INSTITUTION);
-        expect(classes(name)).toContain('min-[1280px]:truncate');
+        expect(classes(name)).not.toContain('min-[1280px]:truncate');
         expect(name.getAttribute('title')).toBe(INSTITUTION);
         expect(classes(name.parentElement)).toContain('min-w-0');
         expect(classes(name.closest('a'))).toContain('min-w-0');
     });
 
-    it('the subtitle truncates too, and the home link keeps its accessible name', async () => {
+    it('the subtitle is not cut either, and the home link keeps its accessible name', async () => {
         const nav = await open();
         const subtitle = within(nav).getByText('Laboratorio de Física y Sistemas Embebidos');
-        expect(classes(subtitle)).toContain('min-[1280px]:truncate');
+        expect(classes(subtitle)).not.toContain('min-[1280px]:truncate');
         const home = within(nav).getByRole('link', { name: /Institución Universitaria Colegio Mayor del Cauca.*Ir al inicio/ });
         expect(home.getAttribute('href')).toBe('/');
     });

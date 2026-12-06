@@ -31,11 +31,11 @@ const Navbar = () => {
                         className={`my-2 flex min-w-0 items-center gap-3 rounded-2xl border border-white/30 bg-white/10 px-3 py-1.5 shadow-sm transition-colors hover:bg-white/15 min-[1536px]:gap-4 ${FOCUS}`}
                     >
                         <div className="bg-white p-1 rounded-sm flex-none">
-                            <img src={logo} alt="" width="421" height="391" decoding="async" className="h-10 w-auto max-w-none" />
+                            <img src={logo} alt="" width="421" height="391" decoding="async" className="h-14 w-auto max-w-none" />
                         </div>
                         <div className="flex min-w-0 flex-col">
-                            <span title="Institución Universitaria Colegio Mayor del Cauca" className="min-[1280px]:truncate text-[15px] sm:text-lg font-bold leading-tight">Institución Universitaria Colegio Mayor del Cauca</span>
-                            <span className="min-[1280px]:truncate text-sm font-light opacity-90">Laboratorio de Física y Sistemas Embebidos</span>
+                            <span title="Institución Universitaria Colegio Mayor del Cauca" className="text-[15px] sm:text-lg font-bold leading-tight">Institución Universitaria Colegio Mayor del Cauca</span>
+                            <span className="text-sm font-light opacity-90">Laboratorio de Física y Sistemas Embebidos</span>
                             <span className="sr-only">. Ir al inicio</span>
                         </div>
                     </Link>
