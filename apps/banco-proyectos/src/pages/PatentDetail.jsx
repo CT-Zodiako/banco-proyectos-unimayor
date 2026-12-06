@@ -21,7 +21,7 @@ const IdeaDetail = ({ item }) => {
     const problem = field(item, 'Problema');
     useDocumentTitle(item.titulo);
     return (
-        <div className="py-8 px-4 max-w-5xl mx-auto space-y-8 pb-20">
+        <div className="pt-0 px-4 max-w-5xl mx-auto space-y-8 pb-20">
             <div>
                 <Link to="/patentes" className="btn btn-tertiary btn-lg -ml-2 !text-gray-700 hover:!text-institutional-blue">
                     <ChevronLeft size={20} aria-hidden="true" />
@@ -85,7 +85,7 @@ const PatentDetail = () => {
     const item = items?.find((p) => p.id === id);
     useDocumentTitle(items && !item ? 'Proyecto no encontrado' : '');
 
-    if (error) return <div className="py-8"><LoadError what="el proyecto" onRetry={load} /></div>;
+    if (error) return <div className="pb-8 pt-0"><LoadError what="el proyecto" onRetry={load} /></div>;
     if (!items) return <PageSkeleton what="el proyecto" />;
     if (!item) {
         return (

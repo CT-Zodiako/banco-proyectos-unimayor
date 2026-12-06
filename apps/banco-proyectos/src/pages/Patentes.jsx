@@ -197,7 +197,7 @@ const Patentes = () => {
     const one = filtered.length === 1;
 
     return (
-        <div className="py-8">
+        <div className="pb-8 pt-0">
             <div className="mb-6">
                 <h1 className="text-3xl font-extrabold leading-tight text-gray-900 mb-1.5">{BANKS.patentes.label}</h1>
                 <p className="text-[15px] text-sem-text-2">

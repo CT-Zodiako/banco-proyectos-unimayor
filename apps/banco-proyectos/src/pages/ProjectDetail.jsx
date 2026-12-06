@@ -52,7 +52,7 @@ const ProjectDetail = ({ patent = null }) => {
     const project = projects?.find(p => p.id === id);
     useDocumentTitle(project ? projectTitle(project.titulo) : !loading && !error ? 'Proyecto no encontrado' : '');
 
-    if (error) return <div className="py-8"><LoadError what="el proyecto" onRetry={retry} /></div>;
+    if (error) return <div className="pb-8 pt-0"><LoadError what="el proyecto" onRetry={retry} /></div>;
     if (loading) return <PageSkeleton what="el proyecto" />;
 
     if (!project) {
@@ -85,7 +85,7 @@ const ProjectDetail = ({ patent = null }) => {
     ];
 
     return (
-        <div className="py-8 px-4 max-w-5xl mx-auto space-y-8 pb-20">
+        <div className="pt-0 px-4 max-w-5xl mx-auto space-y-8 pb-20">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <Link to={patent ? '/patentes' : savedCatalogUrl()} className="btn btn-tertiary btn-lg -ml-2 !text-gray-700 hover:!text-institutional-blue">
                     <ChevronLeft size={20} aria-hidden="true" />

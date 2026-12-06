@@ -114,7 +114,7 @@ function DondePublicarPage({ publicarData }) {
     const selectProject = (id) => navigate({ search: projectsById.has(id) ? `?p=${encodeURIComponent(id)}` : '' }, { replace: true });
 
     return (
-        <div className="py-6 space-y-4" style={{ paddingBottom: trayVisible ? trayHeight : undefined }}>
+        <div className="pb-6 pt-0 space-y-4" style={{ paddingBottom: trayVisible ? trayHeight : undefined }}>
             <PageHeader
                 hue="journals"
                 icon={project ? project.emoji || '📁' : '🔎'}

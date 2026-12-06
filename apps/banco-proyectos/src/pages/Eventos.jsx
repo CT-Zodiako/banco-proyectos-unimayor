@@ -108,7 +108,7 @@ function EventosPage({ eventosData }) {
     }
 
     return (
-        <div className="py-6 space-y-4">
+        <div className="pb-6 pt-0 space-y-4">
             <PageHeader
                 hue="events"
                 icon={<CalendarDays size={28} strokeWidth={2} />}
