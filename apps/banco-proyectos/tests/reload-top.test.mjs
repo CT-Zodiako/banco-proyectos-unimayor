@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { goHomeOnReload, isReload } from '../src/lib/reload-home.js';
+import { topOnReload, isReload } from '../src/lib/reload-top.js';
 
 const fakeWindow = (type, path = '/patentes', search = '', hash = '') => {
     const calls = [];
@@ -17,15 +17,16 @@ const fakeWindow = (type, path = '/patentes', search = '', hash = '') => {
     };
 };
 
-test('a reload on another page goes back to the home page', () => {
+test('a reload on another page keeps the address and starts at the top', () => {
     const win = fakeWindow('reload', '/proyecto/proj_002', '?x=1', '#a');
-    assert.equal(goHomeOnReload(win), true);
-    assert.deepEqual(win.calls, [[null, '', '/']]);
+    assert.equal(topOnReload(win), true);
+    assert.deepEqual(win.calls, []);
+    assert.deepEqual(win.scrolled, [[0, 0]]);
 });
 
 test('a reload starts at the top: scroll restoration is off while loading and back on afterwards', () => {
     const win = fakeWindow('reload', '/');
-    assert.equal(goHomeOnReload(win), true);
+    assert.equal(topOnReload(win), true);
     assert.deepEqual(win.scrolled, [[0, 0]]);
     assert.equal(win.history.scrollRestoration, 'manual');
     win.listeners.load();
@@ -35,16 +36,16 @@ test('a reload starts at the top: scroll restoration is off while loading and ba
 test('opening a link, typing the address or going back keeps the route', () => {
     for (const type of ['navigate', 'back_forward', 'prerender']) {
         const win = fakeWindow(type);
-        assert.equal(goHomeOnReload(win), false);
+        assert.equal(topOnReload(win), false);
         assert.equal(win.calls.length, 0);
         assert.equal(win.scrolled.length, 0);
         assert.equal(win.history.scrollRestoration, 'auto');
     }
 });
 
-test('a reload already on the home page keeps the address', () => {
+test('a reload on the home page keeps the address', () => {
     const win = fakeWindow('reload', '/');
-    assert.equal(goHomeOnReload(win), true);
+    assert.equal(topOnReload(win), true);
     assert.equal(win.calls.length, 0);
 });
 

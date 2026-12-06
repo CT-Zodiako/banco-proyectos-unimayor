@@ -2,9 +2,9 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
-import { goHomeOnReload } from './lib/reload-home.js'
+import { topOnReload } from './lib/reload-top.js'
 
-goHomeOnReload()
+topOnReload()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
