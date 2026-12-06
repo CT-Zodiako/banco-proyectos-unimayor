@@ -84,14 +84,18 @@ function GatePanel({ label, status, onSignIn }) {
     );
 }
 
+// Two equal pills centered under the header: the signed-in email (translucent green) and the sign-out button (translucent red).
+const PILL = 'inline-flex min-h-[52px] min-w-[240px] items-center justify-center gap-2.5 rounded-2xl border px-5 py-2.5 text-[17px] shadow-sm';
 export function AccountBar({ user, onSignOut }) {
     return (
-        <div className="mb-5 mt-5 flex flex-wrap items-center justify-between gap-3 sm:mt-6">
-            <p className="inline-flex items-center gap-2 rounded-xl border border-sem-area-line bg-sem-area-bg px-3.5 py-2 text-[15px] text-gray-800 shadow-sm">
-                <span aria-hidden="true">👤</span>
-                <span>Sesión de <strong>{user.email}</strong></span>
+        <div className="-mb-3 mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6">
+            <p className={`${PILL} border-emerald-500/40 bg-emerald-500/15 text-emerald-950`}>
+                <span aria-hidden="true" className="text-xl">👤</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">Sesión de <strong>{user.email}</strong></span>
             </p>
-            <button type="button" onClick={onSignOut} className="btn btn-secondary focus-ring"><LogOut size={16} aria-hidden="true" /> Cerrar sesión</button>
+            <button type="button" onClick={onSignOut} className={`${PILL} focus-ring border-red-500/40 bg-red-500/15 font-semibold text-red-900 transition-colors hover:bg-red-500/25`}>
+                <LogOut size={20} aria-hidden="true" /> Cerrar sesión
+            </button>
         </div>
     );
 }
