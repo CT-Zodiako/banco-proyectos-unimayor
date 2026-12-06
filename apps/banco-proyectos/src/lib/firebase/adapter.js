@@ -10,6 +10,9 @@ export async function createFirebaseAdapter(config, emulator) {
     ]);
     const app = initializeApp(config);
     const fbAuth = auth.getAuth(app);
+    // The session lives in sessionStorage: it ends when the tab or the browser is closed (nothing persists on disk).
+    // (Outside a browser, e.g. the emulator tests under Node, there is no sessionStorage and the default stays.)
+    if (typeof sessionStorage !== 'undefined') await auth.setPersistence(fbAuth, auth.browserSessionPersistence);
     const db = store.getFirestore(app);
     if (emulator) {
         auth.connectAuthEmulator(fbAuth, emulator.authUrl, { disableWarnings: true });
