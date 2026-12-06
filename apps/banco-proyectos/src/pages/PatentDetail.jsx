@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, Layers, ShieldCheck } from 'lucide-react';
 import { PatentSections, StatTiles } from '../components/PatentInfo';
+import ProjectTechGrid from '../components/ProjectTechGrid';
 import PageSkeleton from '../components/PageSkeleton';
 import { LoadError } from '../components/proyecto-panel/PanelParts';
 import { LevelDots } from '../components/ProjectCard';
@@ -13,7 +14,7 @@ import ProjectDetail from './ProjectDetail';
 
 // /patente/:id. A research line is a project of the project bank: it shows that project's page (tables, steps,
 // objectives, opportunities) plus its patent data. An idea of the laboratory has no project, so it gets its own page
-// with the same look.
+// with the same look, including its hardware and software tables, steps and objectives (`item.contenido`).
 const IdeaDetail = ({ item }) => {
     const { projects } = useProjectsIndex();
     const emoji = useMemo(() => buildEmojiResolver(projects)(item), [projects, item]);
@@ -68,6 +69,18 @@ const IdeaDetail = ({ item }) => {
                 <h2 id="sec-patente" className="text-xl font-extrabold text-gray-900 flex items-center gap-2">🔐 Potencial de patente</h2>
                 <PatentSections item={item} />
             </section>
+            {item.contenido?.habilidades?.length > 0 && (
+                <section aria-labelledby="sec-habilidades" className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-5">
+                    <h2 id="sec-habilidades" className="text-lg font-bold text-gray-900">🧠 Habilidades</h2>
+                    <p className="mt-1 text-[13.5px] text-sem-text-2">Lo que el equipo necesita dominar.</p>
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                        {item.contenido.habilidades.map((skill) => <li key={skill} className="badge badge-tone">{skill}</li>)}
+                    </ul>
+                </section>
+            )}
+            {item.contenido && (
+                <ProjectTechGrid project={{ hardware: [], software: [], referencias: [], aplicaciones: [], ...item.contenido }} />
+            )}
         </div>
     );
 };
