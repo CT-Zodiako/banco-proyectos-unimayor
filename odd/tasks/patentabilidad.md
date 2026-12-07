@@ -12,7 +12,7 @@ Delivery: work-unit commits on the feature branch; push/PR/merge are the user's 
 - T1 (S1, S2): investigar fuentes y definir la metodología y su rúbrica de puntaje (inline + web). Commit: —
 - T2 (S2): documento Word con diagramas, esquemas y gráficas, con citas verificadas (inline, python-docx). Commit: —
 - T3 (S3): skill `busqueda-patentabilidad` (SKILL.md y referencias). Commit: —
-- T4 (S4, S1): recolección en ego-lite por proyecto (3 niveles de búsqueda, CPC, resúmenes), análisis por redactores, puntaje y probabilidad recalculada. Commit: —
+- T4 (S4, S1): T4a fichas, conceptos y escalera de 3 consultas en inglés por proyecto (4 redactores, private-work/patent-study/q-N.json); T4b recolección en ego-lite (top 10 por consulta con resumen); T4c análisis X/Y/A, comparación, nivel inventivo y puntajes por proyecto (4 redactores, study-N.json); T4d puntaje y probabilidad con score.py. Commit: —
 - T5 (S4): estudio de patentabilidad en la página (UI + pruebas), carga a Firestore, verificación en ego-lite. Commit: —
 
 ## Log
