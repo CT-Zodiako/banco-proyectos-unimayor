@@ -69,7 +69,7 @@ export default function PatentStudy({ study, probability }) {
                 </div>
             </div>
 
-            <Block title="Cómo se obtuvo el puntaje" open>
+            <Block title="Cómo se obtuvo el puntaje">
                 <ul aria-label="Criterios de la rúbrica" className="grid gap-2.5">
                     {CRITERIA.map(([key, name, weight]) => {
                         const value = study.scores?.[key] ?? 0;
@@ -86,7 +86,7 @@ export default function PatentStudy({ study, probability }) {
                 {study.exclusiones?.motivos?.length > 0 && <Bullets items={study.exclusiones.motivos} />}
             </Block>
 
-            <Block title="Documentos más cercanos" open>
+            <Block title="Documentos más cercanos">
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left text-[13px]">
                         <caption className="sr-only">Documentos de patente más cercanos y su código</caption>
@@ -153,7 +153,7 @@ export default function PatentStudy({ study, probability }) {
                 {study.cpc_candidatas?.length > 0 && <><b className="text-gray-900">Clasificaciones CPC candidatas (por verificar)</b><Bullets items={study.cpc_candidatas} /></>}
             </Block>
 
-            <Block title="Riesgos, recomendaciones y límites" open>
+            <Block title="Riesgos, recomendaciones y límites">
                 {study.riesgos?.length > 0 && <><b className="text-gray-900">Riesgos</b><Bullets items={study.riesgos} /></>}
                 {study.recomendaciones?.length > 0 && <><b className="text-gray-900">Recomendaciones</b><Bullets items={study.recomendaciones} /></>}
                 {study.limites?.length > 0 && <><b className="text-gray-900">Límites del estudio</b><Bullets items={study.limites} /></>}
