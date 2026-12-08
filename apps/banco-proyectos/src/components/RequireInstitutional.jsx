@@ -27,6 +27,19 @@ const BENEFITS = [
     ['📚', 'Revistas y eventos recomendados para cada proyecto'],
 ];
 
+// What a reload shows while Firebase restores the session: quiet blocks, not the sign-in panel (the page appears where the visitor was).
+const SessionLoading = () => (
+    <div role="status" aria-busy="true" className="min-h-[70vh] py-8">
+        <span className="sr-only">Cargando tu sesión…</span>
+        <div aria-hidden="true" className="space-y-4">
+            {['h-9 w-72', 'h-4 w-[28rem] max-w-full', 'h-4 w-96 max-w-full'].map((size) => <i key={size} className={`block rounded-xl bg-gray-100 motion-safe:animate-pulse ${size}`} />)}
+            <div className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }, (_, index) => <i key={index} className="block h-40 rounded-2xl bg-gray-100 motion-safe:animate-pulse" />)}
+            </div>
+        </div>
+    </div>
+);
+
 // Split layout (design/ingreso-institucional/01-panel-dividido.html): brand and benefits on the left, the sign-in card on the right.
 function GatePanel({ label, status, onSignIn, notice, code }) {
     useDocumentTitle(label);
@@ -53,9 +66,7 @@ function GatePanel({ label, status, onSignIn, notice, code }) {
             </section>
 
             <section aria-label="Ingreso" className="grid place-items-center bg-institutional-light p-6 min-[860px]:p-10">
-                {status === 'loading' ? (
-                    <p role="status" className="text-gray-700">Verificando tu sesión…</p>
-                ) : (
+                {(
                     <div className="w-full max-w-[440px] rounded-[20px] border border-gray-200 bg-white p-7 shadow-[0_20px_50px_rgba(15,23,42,.08)] min-[860px]:p-9">
                         <span className="badge badge-area">@{INSTITUTIONAL_DOMAIN}</span>
                         <h2 className="mb-1.5 mt-3.5 text-2xl font-extrabold leading-tight text-gray-900">Ingresa con tu correo institucional</h2>
@@ -112,6 +123,8 @@ export function AccountBar({ user, onSignOut }) {
 /** Renders `children` only for a signed-in, registered institutional account; otherwise the sign-in panel, titled with the bank's label or with `title` (pages that are not a bank). */
 export default function RequireInstitutional({ bank, title, children }) {
     const { status, user, signIn, signOut, notice, code } = useAuth();
+    // While Firebase restores the session (a reload) the page shows a neutral loading state, never the sign-in panel.
+    if (status === 'loading') return <SessionLoading />;
     if (status !== 'ready') return <GatePanel label={title ?? BANKS[bank].label} status={status} onSignIn={signIn} notice={notice} code={code} />;
     return (
         <div>

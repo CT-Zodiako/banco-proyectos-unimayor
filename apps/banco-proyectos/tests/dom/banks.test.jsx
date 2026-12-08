@@ -36,10 +36,13 @@ describe('the private banks need an institutional account', () => {
         expect(screen.queryByRole('searchbox')).toBeNull();
     });
 
-    it('shows a loading state while the session is being checked', async () => {
+    it('shows a neutral loading state, never the sign-in panel, while the session is being restored', async () => {
         as('loading');
         await renderApp('/patentes');
-        expect((await within(screen.getByRole('main')).findByRole('status')).textContent).toMatch(/Verificando/);
+        expect((await within(screen.getByRole('main')).findByRole('status')).textContent).toMatch(/Cargando tu sesión/);
+        expect(screen.queryByText('Ingresa con tu correo institucional')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Continuar con Google' })).toBeNull();
+        expect(screen.queryByText('Acceso institucional')).toBeNull();
     });
 
     it('an account that is not @unimayor.edu.co gets a clear message', async () => {
