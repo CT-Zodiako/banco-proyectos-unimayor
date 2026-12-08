@@ -96,3 +96,16 @@ test('subscribers are notified of every state change and can unsubscribe', async
     off(); adapter.emit(person('ana@unimayor.edu.co')); await settle();
     assert.deepEqual(seen, ['anon']);
 });
+
+test('a popup closed before finishing leaves the visitor anonymous with a notice and the code, not an error', async () => {
+    const adapter = fakeAdapter({ failOn: 'popup' });
+    const session = createAuthSession(adapter);
+    session.start();
+    adapter.emit(null);
+    await settle();
+    await session.signIn();
+    const state = session.getState();
+    assert.equal(state.status, 'anon');
+    assert.equal(state.notice, 'popup-closed');
+    assert.equal(state.code, 'auth/popup-closed-by-user');
+});

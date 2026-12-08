@@ -188,6 +188,14 @@ describe('the tools need an institutional account too', () => {
         expect(within(filters).getByRole('button', { name: /^Alto/ }).getAttribute('aria-pressed')).toBe('true');
     });
 
+    it('the sign-in panel explains a popup that closed before finishing', async () => {
+        globalThis.__authState = { status: 'anon', user: null, notice: 'popup-closed', code: 'auth/popup-closed-by-user' };
+        mockDataFetch();
+        await renderApp('/patentes');
+        expect(await screen.findByText(/La ventana de Google se cerró antes de terminar el ingreso/)).toBeTruthy();
+        expect(screen.getByText(/auth\/popup-closed-by-user/)).toBeTruthy();
+    });
+
     it('with a session the event finder opens', async () => {
         as('ready');
         mockDataFetch();

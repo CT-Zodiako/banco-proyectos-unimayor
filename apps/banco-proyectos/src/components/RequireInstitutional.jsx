@@ -28,7 +28,7 @@ const BENEFITS = [
 ];
 
 // Split layout (design/ingreso-institucional/01-panel-dividido.html): brand and benefits on the left, the sign-in card on the right.
-function GatePanel({ label, status, onSignIn }) {
+function GatePanel({ label, status, onSignIn, notice, code }) {
     useDocumentTitle(label);
     return (
         <div className="my-6 grid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl min-[860px]:grid-cols-[1.05fr_1fr]">
@@ -61,7 +61,16 @@ function GatePanel({ label, status, onSignIn }) {
                         <h2 className="mb-1.5 mt-3.5 text-2xl font-extrabold leading-tight text-gray-900">Ingresa con tu correo institucional</h2>
                         <p className="m-0 mb-5 text-sem-text-2">Un clic y listo. Si es tu primer ingreso, tu cuenta se registra sola.</p>
                         {MESSAGES[status] && (
-                            <p role="alert" className="mb-3.5 rounded-[10px] border border-institutional-yellow bg-sem-attention-bg p-3 text-sm text-institutional-dark">{MESSAGES[status]}</p>
+                            <p role="alert" className="mb-3.5 rounded-[10px] border border-institutional-yellow bg-sem-attention-bg p-3 text-sm text-institutional-dark">
+                                {MESSAGES[status]}
+                                {status === 'error' && code && <span className="mt-1 block text-[12px] text-sem-text-2">Código: {code}</span>}
+                            </p>
+                        )}
+                        {notice === 'popup-closed' && status === 'anon' && (
+                            <p role="alert" className="mb-3.5 rounded-[10px] border border-institutional-yellow bg-sem-attention-bg p-3 text-sm text-institutional-dark">
+                                La ventana de Google se cerró antes de terminar el ingreso. Si ya habías elegido tu cuenta, tu navegador puede estar bloqueando las ventanas emergentes o las cookies de terceros para este sitio: permítelas e inténtalo otra vez.
+                                {code && <span className="mt-1 block text-[12px] text-sem-text-2">Código: {code}</span>}
+                            </p>
                         )}
                         {status !== 'unconfigured' && (
                             <button
@@ -102,8 +111,8 @@ export function AccountBar({ user, onSignOut }) {
 
 /** Renders `children` only for a signed-in, registered institutional account; otherwise the sign-in panel, titled with the bank's label or with `title` (pages that are not a bank). */
 export default function RequireInstitutional({ bank, title, children }) {
-    const { status, user, signIn, signOut } = useAuth();
-    if (status !== 'ready') return <GatePanel label={title ?? BANKS[bank].label} status={status} onSignIn={signIn} />;
+    const { status, user, signIn, signOut, notice, code } = useAuth();
+    if (status !== 'ready') return <GatePanel label={title ?? BANKS[bank].label} status={status} onSignIn={signIn} notice={notice} code={code} />;
     return (
         <div>
             <AccountBar user={user} onSignOut={signOut} />

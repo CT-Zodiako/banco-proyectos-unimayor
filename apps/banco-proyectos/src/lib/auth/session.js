@@ -46,7 +46,9 @@ export function createAuthSession(adapter) {
             try {
                 await adapter.signInWithGoogle();
             } catch (err) {
-                if (!POPUP_CLOSED.has(err?.code)) set({ status: 'error', user: null });
+                // The page tells the visitor what happened (the popup closed before finishing, or the Firebase error code).
+                if (POPUP_CLOSED.has(err?.code)) set({ status: 'anon', user: null, notice: 'popup-closed', code: err.code });
+                else set({ status: 'error', user: null, code: err?.code ?? String(err?.message ?? err).slice(0, 80) });
             }
         },
         async signOut() { await adapter.signOut(); },
