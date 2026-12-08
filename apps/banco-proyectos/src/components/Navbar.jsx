@@ -24,11 +24,11 @@ const Navbar = () => {
     return (
         <header className="bg-institutional-blue text-white shadow-md sticky top-0 z-50">
             <nav aria-label="Principal">
-                <div className="page-container min-h-20 flex flex-wrap items-stretch justify-between gap-x-6 min-[1280px]:flex-nowrap min-[1280px]:gap-x-4 min-[1536px]:gap-x-6">
+                <div className="page-container min-h-20 flex flex-wrap items-stretch justify-between gap-x-6 min-[1280px]:gap-x-4 min-[1536px]:gap-x-6">
                     <Link
                         to="/"
                         aria-current={pathname === '/' ? 'page' : undefined}
-                        className={`my-2 flex min-w-0 items-center gap-3 rounded-2xl border border-white/30 bg-white/10 px-3 py-1.5 shadow-sm transition-colors hover:bg-white/15 min-[1536px]:gap-4 ${FOCUS}`}
+                        className={`my-2 flex min-w-0 max-w-full shrink-0 items-center gap-3 rounded-2xl border border-white/30 bg-white/10 px-3 py-1.5 shadow-sm transition-colors hover:bg-white/15 min-[1536px]:gap-4 ${FOCUS}`}
                     >
                         <div className="bg-white p-1 rounded-sm flex-none">
                             <img src={logo} alt="" width="421" height="391" decoding="async" className="h-14 w-auto max-w-none" />
@@ -40,7 +40,7 @@ const Navbar = () => {
                         </div>
                     </Link>
 
-                    <ul className="flex flex-wrap items-center gap-2 py-2 text-[16px] min-[1280px]:flex-none min-[1280px]:flex-nowrap">
+                    <ul className="flex flex-wrap items-center gap-2 py-2 text-[16px]">
                         {ITEMS.map(({ to, label, emoji, match, idle }) => {
                             const current = isOn(pathname, match);
                             return (
