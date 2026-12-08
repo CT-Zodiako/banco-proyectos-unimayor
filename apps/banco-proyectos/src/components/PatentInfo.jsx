@@ -3,6 +3,7 @@ import {
     ShieldAlert, ShieldCheck, Sparkles, Target, Wallet, Cpu, Code, Target as Goal,
 } from 'lucide-react';
 import { field, safeHttpsUrl } from '../lib/patentes';
+import PatentStudy from './PatentStudy';
 
 // A fixed palette (literal class names so Tailwind keeps them): the same blue as the project bank plus the teal and
 // the purple of «Dónde publicar» and «Eventos», and warm tones so the page is not flat.
@@ -37,7 +38,7 @@ const SECTIONS = [
 const patentStats = (item) => {
     const trl = field(item, 'TRL') || (field(item, 'TRL inicial') && `${field(item, 'TRL inicial')} → ${field(item, 'TRL objetivo')}`);
     return [
-        ['Probabilidad', item.probabilidad && `${item.probabilidad} de ser patentable`, ShieldCheck, 'green', 'Probabilidad de patente, según el puntaje y la búsqueda de anterioridades'],
+        ['Probabilidad', item.probabilidad && `${item.probabilidad} de ser patentable`, ShieldCheck, 'green', 'Probabilidad de patente, según el puntaje del estudio de patentabilidad MEPAT-U'],
         ['Puntaje', field(item, 'Puntaje'), Gauge, 'blue', 'Puntaje de priorización (0-100)'],
         ['Potencial', field(item, 'Potencial (1-5)') && `${field(item, 'Potencial (1-5)')} de 5`, Lightbulb, 'amber', 'Potencial de protección (1-5)'],
         ['Afinidad', field(item, 'Afinidad (1-5)') && `${field(item, 'Afinidad (1-5)')} de 5`, Target, 'teal', 'Afinidad con el laboratorio (1-5)'],
@@ -114,6 +115,7 @@ export const PatentSections = ({ item }) => {
         .map(([title, help, Icon, tone, keys], key) => ({ title, help, Icon, tone, text: field(item, ...keys), key }))
         .filter((s) => s.text);
     return (
+        <>
         <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-5">
             {item.anterioridades && <PriorArt info={item.anterioridades} />}
             {sections.map(({ title, help, Icon, tone, text, key }) => (
@@ -129,5 +131,7 @@ export const PatentSections = ({ item }) => {
                 </section>
             ))}
         </div>
+        <PatentStudy study={item.estudio} probability={item.probabilidad} />
+        </>
     );
 };

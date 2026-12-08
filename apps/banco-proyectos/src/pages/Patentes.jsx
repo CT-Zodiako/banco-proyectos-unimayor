@@ -212,7 +212,7 @@ const Patentes = () => {
                     {items ? <><strong className="text-institutional-blue">{items.length} proyectos</strong> con potencial de protección · acceso restringido</> : 'Cargando…'}
                 </p>
                 <p className="mt-1.5 max-w-[62ch] text-[14.5px] text-gray-700">
-                    Los proyectos con mayor probabilidad de ser patentables, según su puntaje y una búsqueda de anterioridades. Elige una probabilidad, un tipo o un área y abre un proyecto para ver su detalle.
+                    Los proyectos con mayor probabilidad de ser patentables, según el estudio de patentabilidad MEPAT-U (filtro de exclusiones, búsqueda en tres niveles y una rúbrica de puntaje). Elige una probabilidad, un tipo o un área y abre un proyecto para ver su detalle.
                 </p>
             </div>
 
@@ -272,7 +272,7 @@ const Patentes = () => {
                                     </div>
                                 </FilterGroup>
 
-                                <FilterGroup title="Probabilidad de patente" hint="Según el puntaje y la búsqueda de anterioridades.">
+                                <FilterGroup title="Probabilidad de patente" hint="Según el puntaje del estudio de patentabilidad (Alta desde 70, Media de 50 a 69, Baja por debajo de 50).">
                                     <div className="flex flex-wrap gap-2">
                                         {PROBABILITIES.map((value) => (
                                             <Chip key={value} pressed={probabilities.includes(value)} onClick={() => toggleMulti('probabilidad', value)} count={probabilityCounts.get(value) ?? 0}>
