@@ -52,6 +52,7 @@ export default function PatentStudy({ study, probability }) {
     if (!study) return null;
     const [exclusionLabel, exclusionTone] = EXCLUSION[study.exclusiones?.resultado] ?? ['—', 'bg-gray-100 text-gray-700'];
     const docs = Array.isArray(study.documentos) ? study.documentos : [];
+    const sources = [...new Set((study.consultas ?? []).map((q) => q.fuente).filter(Boolean))];
     return (
         <section aria-labelledby="sec-estudio" className="space-y-4 rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 via-white to-blue-50/40 p-5 md:p-6">
             <div>
@@ -68,6 +69,13 @@ export default function PatentStudy({ study, probability }) {
                     <div className="mt-0.5 text-[15px] font-extrabold leading-tight">{exclusionLabel}</div>
                 </div>
             </div>
+
+            {sources.length > 0 && (
+                <p className="text-[13px] text-sem-text-2">
+                    <b className="text-gray-900">Fuentes consultadas:</b> {sources.join(' · ')}
+                    {study.reivindicaciones_analizadas?.length > 0 && <> · <b className="text-gray-900">Reivindicaciones leídas:</b> {study.reivindicaciones_analizadas.length} documentos</>}
+                </p>
+            )}
 
             <Block title="Cómo se obtuvo el puntaje">
                 <ul aria-label="Criterios de la rúbrica" className="grid gap-2.5">
@@ -107,6 +115,12 @@ export default function PatentStudy({ study, probability }) {
                                             : <span className="font-semibold">{d.numero}</span>}
                                         <span className="mt-0.5 block text-gray-900">{d.titulo}</span>
                                         <span className="block text-sem-text-2">{[d.titular, d.anio].filter(Boolean).join(' · ')}</span>
+                                        {(d.fuentes?.length > 0 || d.reivindicaciones_leidas) && (
+                                            <span className="mt-1 flex flex-wrap gap-1.5 text-[11.5px] font-semibold">
+                                                {d.fuentes?.map((f) => <span key={f} className="rounded bg-blue-50 px-1.5 py-0.5 text-blue-800">{f}</span>)}
+                                                {d.reivindicaciones_leidas && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800">Reivindicaciones leídas</span>}
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="px-2 py-2">{d.relevancia}</td>
                                 </tr>
@@ -140,18 +154,39 @@ export default function PatentStudy({ study, probability }) {
                 {study.ficha?.elementos?.length > 0 && <><b className="text-gray-900">Elementos esenciales</b><Bullets items={study.ficha.elementos} /></>}
                 {study.consultas?.length > 0 && (
                     <>
-                        <b className="text-gray-900">Consultas en Google Patents</b>
+                        <b className="text-gray-900">Consultas realizadas</b>
                         <ol className="space-y-1.5">
                             {study.consultas.map((q) => (
-                                <li key={q.nivel}>
-                                    <span className="font-semibold text-gray-900">Nivel {q.nivel}:</span> <code className="rounded bg-gray-100 px-1.5 py-0.5 text-[12.5px]">{q.consulta}</code> <span className="text-sem-text-2">· {q.resultados ?? 0} resultados</span>
+                                <li key={`${q.fuente}-${q.nivel}-${q.consulta}`}>
+                                    <span className="font-semibold text-gray-900">{q.fuente ? `${q.fuente}, nivel ${q.nivel}:` : `Nivel ${q.nivel}:`}</span> <code className="rounded bg-gray-100 px-1.5 py-0.5 text-[12.5px]">{q.consulta}</code> <span className="text-sem-text-2">· {q.resultados ?? 0} resultados</span>
                                 </li>
                             ))}
                         </ol>
                     </>
                 )}
-                {study.cpc_candidatas?.length > 0 && <><b className="text-gray-900">Clasificaciones CPC candidatas (por verificar)</b><Bullets items={study.cpc_candidatas} /></>}
+                {study.cpc_verificadas?.length > 0 && (
+                    <>
+                        <b className="text-gray-900">Clasificaciones CPC halladas en los documentos</b>
+                        <Bullets items={study.cpc_verificadas.map((c) => `${c.codigo}${c.descripcion ? ` — ${c.descripcion}` : ''}${c.documento ? ` (${c.documento})` : ''}`)} />
+                    </>
+                )}
+                {!study.cpc_verificadas?.length && study.cpc_candidatas?.length > 0 && <><b className="text-gray-900">Clasificaciones CPC candidatas (por verificar)</b><Bullets items={study.cpc_candidatas} /></>}
             </Block>
+
+            {study.npl_relevante?.length > 0 && (
+                <Block title="Literatura científica relacionada">
+                    <ul className="space-y-2">
+                        {study.npl_relevante.map((a) => (
+                            <li key={a.doi}>
+                                {safeHttpsUrl(a.doi) || /^https:\/\/doi\.org\//.test(a.doi)
+                                    ? <a href={a.doi} target="_blank" rel="noopener noreferrer" className="link-action focus-ring rounded font-semibold">{a.titulo}<span className="sr-only"> (abre el artículo en otra pestaña)</span> ↗</a>
+                                    : <span className="font-semibold text-gray-900">{a.titulo}</span>}
+                                <span className="block text-sem-text-2">{a.relevancia}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </Block>
+            )}
 
             <Block title="Riesgos, recomendaciones y límites">
                 {study.riesgos?.length > 0 && <><b className="text-gray-900">Riesgos</b><Bullets items={study.riesgos} /></>}
