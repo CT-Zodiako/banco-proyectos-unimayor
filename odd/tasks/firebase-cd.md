@@ -17,10 +17,10 @@ Branch: `ci/firebase-deploy` (from `origin/feat/firebase-total`, with `origin/ma
 
 ## Tasks
 
-- T1. S1,S2,S3,S4,S6 — Reusable deploy workflow + deploy job in `ci.yml` (master pushes only, after all CI jobs). HIGH RISK (items 2, 5). Commit: —
-- T2. S6 — `actualizar-datos.yml` deploys after it pushes refreshed data. HIGH RISK (item 5). Commit: —
-- T3. S4,S5 — README: CI/CD section, one-time owner setup (federation + fallback), repository variables, cutover checklist. Commit: —
-- T4. S7,S8 — `docs/firebase-cd-setup-stivens.md` (owner agent runbook) + repository-id hardening in the README condition. HIGH RISK (item 2). Commit: —
+- T1. S1,S2,S3,S4,S6 — Reusable deploy workflow + deploy job in `ci.yml` (master pushes only, after all CI jobs). HIGH RISK (items 2, 5). Commit: b71d9c4
+- T2. S6 — `actualizar-datos.yml` deploys after it pushes refreshed data. HIGH RISK (item 5). Commit: b71d9c4
+- T3. S4,S5 — README: CI/CD section, one-time owner setup (federation + fallback), repository variables, cutover checklist. Commit: b71d9c4
+- T4. S7,S8 — `docs/firebase-cd-setup-stivens.md` (owner agent runbook) + repository-id hardening in the README condition. HIGH RISK (item 2). Commit: b71d9c4
 
 Slice boundary: the merge commit `1e65a3c` brings the 61 commits of `feat/firebase-total` (Stivens) plus 2 data commits of master; this feature's own work units start after it.
 
