@@ -108,7 +108,7 @@ jobs:
     # !cancelled(): also after a red refresh that still pushed one app's data, but never after a cancelled run.
     if: ${{ !cancelled() && needs.actualizar.outputs.pushed == 'true' && github.ref == 'refs/heads/master' }}
     permissions:
-      contents: read
+      contents: write # the called release job creates the tag and the GitHub Release (see deploy.yml)
       id-token: write # the called deploy job requests it for Workload Identity Federation (see deploy.yml)
     uses: ./.github/workflows/deploy.yml
     with:
