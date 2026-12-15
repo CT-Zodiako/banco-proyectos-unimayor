@@ -1,7 +1,10 @@
 # Weekly (and on demand) refresh of the journal finder and the event finder. Journals use a fresh DOAJ download
 # and the SCImago CSV versioned in the repository (replaced by hand once a year, see the root README).
 # Each app is rebuilt only after its own tests pass; an app that fails keeps its previous data.
-# Whatever was refreshed is committed to master; deploying it to Firebase Hosting is a separate step (see the README, «Deploy»).
+# Whatever was refreshed is committed to master, then the deploy job publishes exactly that bot commit to Firebase Hosting through
+# deploy.yml (the bot commit uses GITHUB_TOKEN, which starts no other workflow, so ci.yml would not deploy it). It deploys even when
+# the run ends red because one app failed while the other was committed; nothing is deployed when nothing was pushed or the run
+# was cancelled.
 # Only the PUBLIC parts are refreshed here: the journal catalog and the events. The per-project data is private (Firestore) and is
 # refreshed by hand with the private projects (see pipelines/donde-publicar/README.md).
 # The run is marked as failed (GitHub e-mails the owner) when either app could not be refreshed.
@@ -23,6 +26,9 @@ jobs:
   actualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      pushed: ${{ steps.commit.outputs.pushed }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       # Check out the current tip of the branch, not the triggering commit: a queued run or a "Re-run" of an old run
       # would otherwise rebuild from stale code and data.
@@ -73,6 +79,7 @@ jobs:
         run: git restore apps/banco-proyectos/public/data/eventos.json
 
       - name: Commit and push the refreshed data
+        id: commit
         run: |
           git add apps/banco-proyectos/public/data/publicar-data.json apps/banco-proyectos/public/data/publicar-catalog.json apps/banco-proyectos/public/data/eventos.json
           if git diff --cached --quiet; then
@@ -86,9 +93,25 @@ jobs:
           # keep this run's freshly built version (-X theirs keeps the commit being replayed).
           git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Report a source that could not be refreshed
         if: steps.revistas.outcome == 'failure' || steps.eventos.outcome == 'failure'
         run: |
           echo "::error::journals=${{ steps.revistas.outcome }} events=${{ steps.eventos.outcome }}; the failed app kept its previous data"
           exit 1
+
+  # Production deploys only from master (a run by hand on another branch commits there but never deploys).
+  deploy:
+    needs: actualizar
+    # !cancelled(): also after a red refresh that still pushed one app's data, but never after a cancelled run.
+    if: ${{ !cancelled() && needs.actualizar.outputs.pushed == 'true' && github.ref == 'refs/heads/master' }}
+    permissions:
+      contents: read
+      id-token: write # the called deploy job requests it for Workload Identity Federation (see deploy.yml)
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.actualizar.outputs.sha }} # the bot commit this run pushed, not whatever is on master by now
+    secrets: # the environment secret of `production`, passed by name (see deploy.yml)
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

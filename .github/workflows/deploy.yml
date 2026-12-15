@@ -1,0 +1,195 @@
+# Production deploy to Firebase (project proyectos-sbc-iot): the web app to Hosting and firebase/firestore.rules to Firestore.
+# Only the PUBLIC app and its committed public data are deployed; the private banks stay in Firestore and are loaded by hand
+# with the local importer (see the README, «Private banks and sign-in»), never by CI.
+# Called by:
+#   ci.yml               - after web, pipelines and firebase pass on a push to master (deploys that commit).
+#   actualizar-datos.yml - after it pushes refreshed data (deploys the bot commit it pushed).
+# It can also be started by hand from master (Actions -> Deploy -> Run workflow).
+# Two jobs: `build` runs npm ci + the Vite build (third-party code) WITHOUT id-token permission and uploads dist/; only `deploy`
+# (GitHub Environment `production`, restricted to master) can request the OIDC token.
+# A commit older than the tip of master is never deployed over it: see the step «Never deploy an older commit over a newer one».
+# Authentication (see the README, «CI/CD»): Workload Identity Federation through the repository variables
+# GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_DEPLOY_SERVICE_ACCOUNT (no long-lived key). Fallback only when an organization
+# policy blocks federation: a service-account key in the `production` environment secret FIREBASE_SERVICE_ACCOUNT, used when
+# both variables are empty.
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit SHA to deploy (default the commit that triggered the caller)
+        type: string
+        required: false
+        default: ""
+    secrets:
+      # Stored in the `production` environment; the caller passes it by name and the deploy job (environment: production)
+      # receives the environment value.
+      FIREBASE_SERVICE_ACCOUNT:
+        required: false
+  workflow_dispatch: # "Run workflow" button in the Actions tab (pick master)
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.rev.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Resolve the commit to deploy
+        id: rev
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/banco-proyectos/package-lock.json
+
+      - name: Build the app
+        working-directory: apps/banco-proyectos
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hosting-dist
+          path: apps/banco-proyectos/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The repo admin restricts this environment to master (README, «Repository settings»); it holds the fallback key secret.
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation; only this job can request the token
+    # One production deploy at a time, across every caller; a running deploy is never cancelled.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      FIREBASE_PROJECT: proyectos-sbc-iot # same as .firebaserc
+    steps:
+      - name: Check the branch and the deploy configuration
+        id: config
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          DEPLOY_SA: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+          HAS_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/master" ]; then
+            echo "::error::Production deploys only from master; this run is on ${GITHUB_REF}."
+            exit 1
+          fi
+          if [ -n "${WIF_PROVIDER}" ] && [ -n "${DEPLOY_SA}" ]; then
+            echo "mode=wif" >> "$GITHUB_OUTPUT"
+          elif [ -z "${WIF_PROVIDER}${DEPLOY_SA}" ] && [ "${HAS_SA_KEY}" = "true" ]; then
+            echo "mode=key" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Deploy is not configured: set BOTH repository variables GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_DEPLOY_SERVICE_ACCOUNT (Settings -> Secrets and variables -> Actions -> Variables), or, only if federation is blocked, the secret FIREBASE_SERVICE_ACCOUNT of the environment production (Settings -> Environments -> production) with both variables empty. See the README, «CI/CD»."
+            exit 1
+          fi
+
+      # firebase.json, .firebaserc, firestore.rules and the pinned CLI come from the same commit as the build.
+      # Full history, so the freshness check can compare it with the tip of master.
+      # The auth action writes its credentials file into the workspace, so the checkout must come first.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: hosting-dist
+          path: apps/banco-proyectos/dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+
+      - name: Install the Firebase CLI pinned in firebase/package-lock.json
+        working-directory: firebase
+        run: npm ci
+
+      # Both auth modes create a credentials file and export GOOGLE_APPLICATION_CREDENTIALS (the action's defaults
+      # create_credentials_file and export_environment_variables are true); the Firebase CLI reads it as
+      # Application Default Credentials.
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        if: steps.config.outputs.mode == 'wif'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+          project_id: ${{ env.FIREBASE_PROJECT }}
+
+      - name: Authenticate to Google Cloud (service-account key fallback)
+        if: steps.config.outputs.mode == 'key'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          project_id: ${{ env.FIREBASE_PROJECT }}
+
+      # Runs inside the deploy-production group, right before the deploy, so it sees every commit that landed meanwhile.
+      # HEAD is the tip of master: deploy. HEAD is older and every newer commit is a data commit of the weekly bot: skip,
+      # the bot's own run deploys that newer tip (which contains HEAD). Anything else (a newer commit by someone else, or HEAD
+      # not on master, e.g. a re-run of an old CI run): fail, so an older commit never replaces a newer one in production.
+      - name: Never deploy an older commit over a newer one
+        id: fresh
+        run: |
+          git fetch --no-tags --quiet origin +refs/heads/master:refs/remotes/origin/master
+          head=$(git rev-parse HEAD)
+          tip=$(git rev-parse refs/remotes/origin/master)
+          if [ "$head" = "$tip" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor "$head" "$tip"; then
+            echo "::error::Commit ${head} is not on master (tip ${tip}); refusing to deploy it."
+            exit 1
+          fi
+          bot="41898282+github-actions[bot]@users.noreply.github.com"
+          others=$(git log --format='%h %ae %s' "${head}..${tip}" | awk -v bot="$bot" '!($2 == bot && $3 == "chore(data):")')
+          if [ -n "$others" ]; then
+            echo "::error::master moved past ${head} with newer commits; their own CI run deploys them. Not deploying this older commit over them:"
+            echo "$others"
+            exit 1
+          fi
+          echo "::notice::The commits newer than ${head} on master are only data commits of the weekly bot. Skipping this deploy because that run deploys the newer tip ${tip}. If that run's deploy failed, use Actions -> Deploy -> Run workflow on master."
+          echo "deploy=false" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy Hosting and the Firestore rules
+        if: steps.fresh.outputs.deploy == 'true'
+        run: ./firebase/node_modules/.bin/firebase deploy --only hosting,firestore:rules --project "${FIREBASE_PROJECT}" --non-interactive
+
+      - name: Summary
+        env:
+          MODE: ${{ steps.config.outputs.mode }}
+          DEPLOYED: ${{ steps.fresh.outputs.deploy }}
+        run: |
+          {
+            if [ "${DEPLOYED}" = "true" ]; then
+              echo "### Deployed to Firebase"
+              echo ""
+              echo "Commit \`$(git rev-parse --short HEAD)\` (auth: ${MODE}) is live at https://proyectos-sbc-iot.web.app"
+            else
+              echo "### Deploy skipped"
+              echo ""
+              echo "The commits newer than \`$(git rev-parse --short HEAD)\` on master are only data commits of the weekly bot. Skipping this deploy because that run deploys the newer tip. If that run's deploy failed, use Actions -> Deploy -> Run workflow on master."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

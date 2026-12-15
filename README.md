@@ -21,7 +21,7 @@ apps/banco-proyectos/   the web app: src/ (pages, components, lib), tests/ (with
 firebase/               firestore.rules + tests (emulator), scripts/ (import into Firestore, xlsx converter)
 firebase.json           Firebase Hosting + rules + emulators config (project in .firebaserc)
 pipelines/              donde-publicar/ and eventos/: pipeline/ code, tests/, data/ inputs, README.md each
-.github/workflows/      ci.yml (checks) and actualizar-datos.yml (weekly data refresh)
+.github/workflows/      ci.yml (checks + deploy from master), actualizar-datos.yml (weekly data refresh), deploy.yml (production deploy)
 design/                 design system (system.md) and the design artboards
 odd/                    feature specifications and decision logs
 ```
@@ -146,13 +146,15 @@ The DOAJ download in `pipelines/donde-publicar/data/raw/doaj/` is not versioned;
 
 ## CI and delivery
 
-The [`CI`](.github/workflows/ci.yml) workflow runs on every push (any branch), every pull request and on demand; three jobs run in parallel, and a new push cancels the previous run of the same ref.
+The [`CI`](.github/workflows/ci.yml) workflow runs on every push (any branch), every pull request and on demand; three check jobs run in parallel, and a new push cancels the
+previous run of the same ref, except on `master`, where a run that may be deploying finishes first and the newer one waits.
 
 | Job | Checks |
 |---|---|
 | `web` | `npm ci`, lint, unit tests, DOM tests, build, **entry chunk ≤ 120 kB** |
 | `pipelines` | For each pipeline: its Python tests and the JS data tests (`publicar-*` / `eventos-*`), which only import pure modules and read committed JSON (no `npm install`) |
 | `firebase` | Importer unit tests, the Firestore rules and the adapter + session + rules integration test, on the local emulators |
+| `deploy` | Only on a push to `master`, after the three jobs above pass: production deploy (see «CI/CD») |
 
 The [`Actualizar revistas y eventos`](.github/workflows/actualizar-datos.yml) workflow refreshes the **public** data every Monday at 09:00 UTC (04:00 in Colombia) and commits
 it to `master` as `chore(data): …`. **To run it by hand:** GitHub → *Actions* → *Actualizar revistas y eventos* → *Run workflow* (`workflow_dispatch`),
@@ -199,21 +201,146 @@ overridden with `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIRE
 **Rules to keep**: never loosen the domain check in `firebase/firestore.rules` and `src/lib/auth/institutional.js`; a check in the browser alone protects nothing, the data must stay
 behind the rules.
 
-## Firebase Hosting (deploy)
+## Firebase Hosting and CI/CD
 
 The app is served by Firebase Hosting from `apps/banco-proyectos/dist` (`firebase.json`): every path that is not a file, including `/donde-publicar`, `/eventos` and their old
 `/index.html` URLs, falls back to `index.html` and the React router handles it; the hashed `/assets/` are cached for a year (`immutable`) and `/data/*` and `index.html`
 are revalidated. Firebase Authentication runs on `proyectos-sbc-iot.firebaseapp.com` and Firestore holds the data (plan Spark, no cost).
 
-To deploy by hand, with a Firebase account that owns the project:
+No Python pipeline runs at deploy time: the public journal and event data are generated beforehand and committed.
+
+### CI/CD
+
+GitHub Actions deploys production; there is no other deploy target. The reusable workflow [`deploy.yml`](.github/workflows/deploy.yml) has two jobs: `build` runs `npm ci`
+and the Vite build without any Google credential and hands `apps/banco-proyectos/dist` over as an artifact; `deploy` (GitHub Environment `production`) installs the
+Firebase CLI pinned in `firebase/package-lock.json` and runs `firebase deploy --only hosting,firestore:rules --project proyectos-sbc-iot`. Only `deploy` may request
+the OIDC token. The run summary links the live site, https://proyectos-sbc-iot.web.app.
+
+| What deploys | When |
+|---|---|
+| A push to `master` | Job `deploy` of `CI`, only after `web`, `pipelines` and `firebase` pass. A red CI never deploys. No manual approval |
+| The weekly data refresh | Job `deploy` of `Actualizar revistas y eventos`, whenever it pushed refreshed data to `master` (also when the run ends red because only one of the two apps refreshed; not when the run is cancelled). It deploys exactly the bot commit it pushed. That commit uses `GITHUB_TOKEN`, which starts no `CI` run, so the refresh deploys itself |
+| By hand | *Actions* → *Deploy* → *Run workflow* on `master` |
+
+**What never deploys:** pull requests, any branch other than `master` (no preview channels), and the private bank data: CI publishes only the app and the public
+`public/data` JSON; the private banks are loaded into Firestore by hand with the local importer («Private banks and sign-in»).
+Only one production deploy runs at a time (concurrency group `deploy-production`) and a running deploy is never cancelled. When the deploy configuration is missing, the
+`deploy` job fails with an error that says what to set; it never skips silently.
+
+**An older commit never replaces a newer one.** Right before deploying, inside that concurrency group, `deploy` fetches `master` and compares it with the commit it
+is about to ship. If that commit is the tip of `master`, it deploys. If `master` moved on only with the weekly bot's `chore(data): …` commits, it skips with a notice
+(the bot's own run deploys the newer tip, which contains this commit). Anything else fails with an error and deploys nothing: a newer commit by someone else (its own
+`CI` run deploys it), or a commit that is not on `master`, for example a re-run of an old `CI` run.
+
+**Recovery: redeploy the current `master` with *Actions* → *Deploy* → *Run workflow* on `master`.** Use it when the bot run whose deploy a skipped run
+relied on failed, and when a queued deploy never ran: the concurrency group keeps only the newest waiting deploy, so a waiting bot deploy can be dropped when
+another deploy queues behind the running one. To re-run a failed deploy run instead, use *Re-run all jobs*, not *Re-run failed jobs*: the built app (artifact
+`hosting-dist`) is kept for 1 day only, so after that *Re-run failed jobs* reruns only `deploy`, which no longer finds the build.
+
+**Authentication.** GitHub signs in to Google Cloud with Workload Identity Federation: no long-lived key, and Google accepts only tokens from the repository
+`CT-Zodiako/banco-proyectos-unimayor` running on `master` for a push, the weekly schedule or a manual run. The workflow reads two non-secret repository variables,
+`GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_DEPLOY_SERVICE_ACCOUNT`. Only if an organization policy blocks federation, a service-account key in the secret
+`FIREBASE_SERVICE_ACCOUNT` of the GitHub Environment `production` is used instead (when both variables are empty).
+
+#### One-time setup (Firebase owner)
+
+The same steps, with a check after each one, for the owner's coding agent (in Spanish): [`docs/firebase-cd-setup-stivens.md`](docs/firebase-cd-setup-stivens.md).
+
+Run once, with `gcloud` signed in as an owner of `proyectos-sbc-iot` (the Cloud Shell of the Google Cloud console works):
+
+```bash
+PROJECT_ID=proyectos-sbc-iot
+PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
+SA=github-deploy@${PROJECT_ID}.iam.gserviceaccount.com
+
+# 1. APIs used by federation and by the Firebase CLI's permission check
+gcloud services enable iam.googleapis.com cloudresourcemanager.googleapis.com iamcredentials.googleapis.com sts.googleapis.com \
+  --project "$PROJECT_ID"
+
+# 2. The deploy service account and the only roles it needs for `firebase deploy --only hosting,firestore:rules`
+gcloud iam service-accounts create github-deploy --project "$PROJECT_ID" \
+  --display-name "GitHub Actions deploy (banco-proyectos-unimayor)"
+for ROLE in roles/firebasehosting.admin roles/firebaserules.admin roles/datastore.indexAdmin roles/serviceusage.apiKeysViewer; do
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA" --role "$ROLE" --condition=None
+done
+
+# 3. A Workload Identity pool and a GitHub provider that admits only this repository on master, for a push, the schedule or a manual run.
+#    The condition reads the ref, ids and event claims, not `sub`, so it also matches the deploy job's environment (`sub` ends in
+#    `:environment:production`; `ref` stays `refs/heads/master`).
+#    The repository CT-Zodiako/banco-proyectos-unimayor is pinned by GitHub's numeric ids (repository 1440599331, owner
+#    CT-Zodiako 71444900), which are never reused, so a repository re-created under the same name later is not admitted.
+gcloud iam workload-identity-pools create github --project "$PROJECT_ID" --location global \
+  --display-name "GitHub Actions"
+gcloud iam workload-identity-pools providers create-oidc banco-proyectos --project "$PROJECT_ID" --location global \
+  --workload-identity-pool github --display-name "banco-proyectos-unimayor" \
+  --issuer-uri "https://token.actions.githubusercontent.com" \
+  --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.repository_id=assertion.repository_id,attribute.repository_owner_id=assertion.repository_owner_id,attribute.ref=assertion.ref" \
+  --attribute-condition "assertion.repository_id == '1440599331' && assertion.repository_owner_id == '71444900' && assertion.ref == 'refs/heads/master' && assertion.event_name in ['push', 'schedule', 'workflow_dispatch']"
+
+# 4. Let that repository (numeric id 1440599331 = CT-Zodiako/banco-proyectos-unimayor), and nothing else, act as the deploy service account
+gcloud iam service-accounts add-iam-policy-binding "$SA" --project "$PROJECT_ID" \
+  --role roles/iam.workloadIdentityUser \
+  --member "principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository_id/1440599331"
+
+# 5. The two values to send to the repository admin
+gcloud iam workload-identity-pools providers describe banco-proyectos --project "$PROJECT_ID" --location global \
+  --workload-identity-pool github --format 'value(name)'   # GCP_WORKLOAD_IDENTITY_PROVIDER
+echo "$SA"                                                  # GCP_DEPLOY_SERVICE_ACCOUNT
+```
+
+Why those roles: Firebase Hosting Admin uploads and releases Hosting; Firebase Rules Admin publishes `firestore.rules`; Cloud Datastore Index Admin because the CLI checks
+the `datastore.indexes.*` permissions before any `firestore` deploy, rules included; API Keys Viewer because Firebase requires it to deploy with the CLI. The two values
+are identifiers, not secrets: send them to the repository admin by any channel. The first looks like
+`projects/<number>/locations/global/workloadIdentityPools/github/providers/banco-proyectos`.
+
+**Fallback, only if an organization policy blocks Workload Identity Federation.** Create a key for the same service account (step 2) and store it as the secret
+`FIREBASE_SERVICE_ACCOUNT` of the GitHub Environment `production` (not a repository secret, which a workflow on any branch could read), leaving both variables empty:
+
+```bash
+gcloud iam service-accounts keys create /path/outside/the/repo/github-deploy.json --iam-account "$SA"
+```
+
+Paste the whole file into the secret (*Settings* → *Environments* → `production` → *Environment secrets* → *Add environment secret*), ideally entered by the owner directly, with temporary access to the
+repository settings; then delete the local file. A key is a password: **never commit it and never send it over chat or e-mail in plain text**. Delete the key
+(`gcloud iam service-accounts keys delete`) as soon as federation works or the key leaks. An organization policy may also block key creation; then federation is the only way.
+
+#### Repository settings (repo admin)
+
+1. **The environment `production`, before the merge.** GitHub → *Settings* → *Environments* → *New environment* → `production`. Under *Deployment branches and tags*
+   choose *Selected branches and tags* and add the branch rule `master`, so no other branch can run the `deploy` job or read its secrets. No required reviewers (the
+   deploy is automatic) and no wait timer. Create it before the first deploy: a job that names a missing environment creates it without that branch rule.
+2. **The two repository variables.** GitHub → *Settings* → *Secrets and variables* → *Actions* → *Variables* → *New repository variable*: `GCP_WORKLOAD_IDENTITY_PROVIDER`
+   and `GCP_DEPLOY_SERVICE_ACCOUNT` with the two values from the owner (or `gh variable set <NAME> --repo CT-Zodiako/banco-proyectos-unimayor`). They are repository
+   variables, not environment variables.
+3. Only for the fallback above: the environment secret `FIREBASE_SERVICE_ACCOUNT` in `production` (never a repository secret).
+4. **Recommended: protect `master`.** A branch protection rule or ruleset on `master` (GitHub → *Settings* → *Rules* → *Rulesets*, or *Branches*) that requires
+   a pull request and the status checks `web`, `pipelines` and `firebase` before merging. Without it, a commit can reach `master` before its `CI` passes, and the
+   weekly bot commit, which deploys itself on top of whatever `master` holds, can then publish that untested commit.
+
+No permission settings are needed: the jobs request their own `id-token: write` permission.
+
+#### Cutover from Railway
+
+Railway deployed the old `master` from its Dockerfile; this branch removes the Dockerfile and deploys to Firebase instead. In this order:
+
+1. The Firebase owner runs the one-time setup and sends the two values.
+2. The repo admin creates the environment `production` (branch rule `master`) and the two repository variables («Repository settings»).
+3. **Turn off Railway's auto-deploy of `master` before the merge** (the Railway service → *Settings* → disconnect the repository or disable automatic deploys): `master` loses
+   the Dockerfile, so a Railway build would fail.
+4. Merge into `master` through a pull request with green CI.
+5. Check the first deploy: *Actions* → *CI* → the push to `master` → job `deploy` green, then the live site https://proyectos-sbc-iot.web.app (Home, sign-in with an
+   `@unimayor.edu.co` account, `/proyectos`, `/eventos`, `/donde-publicar`).
+6. Only then delete the Railway service.
+
+#### Deploy by hand (emergency only)
+
+If Actions is down or the deploy configuration is broken, an owner of the Firebase project can deploy the current `master` from a clean checkout:
 
 ```bash
 cd apps/banco-proyectos && npm ci && npm run build
 cd ../.. && npx firebase-tools login
 npx firebase-tools deploy --only hosting,firestore:rules --project proyectos-sbc-iot
 ```
-
-No Python pipeline runs at deploy time: the public journal and event data are generated beforehand and committed.
 
 ## Automatic data refresh
 
@@ -224,7 +351,8 @@ Every run of the weekly workflow refreshes only the **public** data:
 2. Events: runs the Python tests and the page-logic tests (`eventos-*.test.mjs`), rebuilds `eventos.json` with `--require-all-sources` (WikiCFP, ccf-deadlines, Devpost and
    the manual file), and checks it with `eventos-data.test.mjs`.
 3. Commits whatever was refreshed (`publicar-catalog.json` and `eventos.json` in `apps/banco-proyectos/public/data`) to the branch it ran on (`master` for the schedule) as
-   `chore(data): refresh journals and events <date>`. Deploying it to Hosting is a separate step (see above).
+   `chore(data): refresh journals and events <date>`.
+4. Deploys what it pushed to Firebase (job `deploy`, see «CI/CD»): only on `master`, only when it pushed data, even if the run ends red because one app failed.
 
 The per-project data (journal matches, event profiles) is refreshed by hand with the private projects, then loaded with the importer.
 
@@ -248,7 +376,7 @@ the dates in use ("DOAJ: 2026-11-09 · SCImago: edición 2025").
 1. Branch from `master` (for example `feat/…`, `fix/…`, `docs/…`).
 2. Commit with [Conventional Commits](https://www.conventionalcommits.org/), as the history does: `feat(proyectos): …`, `fix(eventos): …`, `perf: …`, `docs: …`, `ci: …`, `chore(data): …` (the data bot).
 3. Run `npm run lint` and `npm test` (and the pipeline tests if you touched `pipelines/`) before pushing.
-4. Open a pull request and wait for **CI green**; then merge to `master`. Never merge red.
+4. Open a pull request and wait for **CI green**; then merge to `master`. Never merge red. The merge deploys to production when its CI passes.
 
 ## Repository notes
 
