@@ -1,7 +1,7 @@
 # Automatic checks on every push and pull request (any branch), plus a manual "Run workflow" button.
 # Three independent check jobs run in parallel:
 #   web        - the project bank (apps/banco-proyectos): lint, unit tests, DOM tests, production build,
-#                and a size budget
+#                a check that the generated src/lib/tech-icons-data.js is committed up to date, and a size budget
 #                for the entry chunk of the build.
 #   pipelines  - the Python data pipelines (journal finder and event finder) tests plus the JS data tests that the
 #                weekly workflow (actualizar-datos.yml) also runs. Those JS tests only import pure modules from
@@ -62,6 +62,16 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # The brand logos of the hardware/software tables come from simple-icons through a generated file (only title, hex
+      # and path of the brands src/lib/tech-icons.js names). Regenerate it and fail when the committed copy differs.
+      - name: Generated tech icons are up to date
+        run: |
+          npm run build:tech-icons
+          if ! git diff --exit-code -- src/lib/tech-icons-data.js; then
+            echo "::error file=apps/banco-proyectos/src/lib/tech-icons-data.js::src/lib/tech-icons-data.js is out of date. Run 'npm run build:tech-icons' in apps/banco-proyectos and commit the result."
+            exit 1
+          fi
 
       - name: Entry chunk size budget
         env:

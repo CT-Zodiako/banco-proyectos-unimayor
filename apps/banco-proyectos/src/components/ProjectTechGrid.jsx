@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { Cpu, Layers, Target, ListChecks, Globe } from 'lucide-react';
+import TechIcon from './TechIcon';
 
 // Section title with one line that says what the section is for. The id labels the <section>.
 export const SectionHeading = ({ id, Icon, title, help }) => (
@@ -17,6 +18,14 @@ export const SectionHeading = ({ id, Icon, title, help }) => (
 const TECH_TABLE_WRAP = 'tech-table overflow-x-auto rounded-xl border shadow-sm backdrop-blur-sm';
 const TECH_TABLE_HEAD = 'tech-table-head border-b text-xs font-extrabold uppercase tracking-wider text-gray-900';
 const TECH_TABLE_ROW = 'tech-table-row transition-colors';
+
+// Name of a hardware or software item with its icon before it (official brand logo or generic icon, src/lib/tech-icons.js).
+const TechName = ({ name, kind }) => (
+    <span className="tech-name">
+        <TechIcon name={name} kind={kind} />
+        {name}
+    </span>
+);
 
 
 /** Hardware and software tables, steps, objectives, impact and references of a project (the same page body for the project bank and the patent ideas). */
@@ -43,7 +52,7 @@ const ProjectTechGrid = ({ project }) => (
                                         project.hardware_tabla.map((item, i) => (
                                             <tr key={i} className={TECH_TABLE_ROW}>
                                                 <td className="py-3 px-4 text-center font-bold text-sem-text-2 text-xs">{i + 1}</td>
-                                                <td className="py-3 px-4 font-semibold text-gray-900">{item.componente}</td>
+                                                <td className="py-3 px-4 font-semibold text-gray-900"><TechName name={item.componente} kind="hardware" /></td>
                                                 <td className="py-3 px-4">
                                                     <span className="badge badge-tone">
                                                         {item.categoria || 'Hardware'}
@@ -56,7 +65,7 @@ const ProjectTechGrid = ({ project }) => (
                                         project.hardware.map((item, i) => (
                                             <tr key={i} className={TECH_TABLE_ROW}>
                                                 <td className="py-3 px-4 text-center font-bold text-sem-text-2 text-xs">{i + 1}</td>
-                                                <td className="py-3 px-4 font-semibold text-gray-900" colSpan={3}>{item}</td>
+                                                <td className="py-3 px-4 font-semibold text-gray-900" colSpan={3}><TechName name={item} kind="hardware" /></td>
                                             </tr>
                                         ))
                                     )}
@@ -84,7 +93,7 @@ const ProjectTechGrid = ({ project }) => (
                                         project.software_tabla.map((item, i) => (
                                             <tr key={i} className={TECH_TABLE_ROW}>
                                                 <td className="py-3 px-4 text-center font-bold text-sem-text-2 text-xs">{i + 1}</td>
-                                                <td className="py-3 px-4 font-semibold text-gray-900">{item.herramienta}</td>
+                                                <td className="py-3 px-4 font-semibold text-gray-900"><TechName name={item.herramienta} kind="software" /></td>
                                                 <td className="py-3 px-4">
                                                     <span className="badge badge-tone">
                                                         {item.tipo || 'Software'}
@@ -97,7 +106,7 @@ const ProjectTechGrid = ({ project }) => (
                                         project.software.map((item, i) => (
                                             <tr key={i} className={TECH_TABLE_ROW}>
                                                 <td className="py-3 px-4 text-center font-bold text-sem-text-2 text-xs">{i + 1}</td>
-                                                <td className="py-3 px-4 font-semibold text-gray-900" colSpan={3}>{item}</td>
+                                                <td className="py-3 px-4 font-semibold text-gray-900" colSpan={3}><TechName name={item} kind="software" /></td>
                                             </tr>
                                         ))
                                     )}
