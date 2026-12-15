@@ -233,6 +233,9 @@
   .tech-table-head { background-color: color-mix(in srgb, var(--tn-solid) 12%, transparent); border-color: color-mix(in srgb, var(--tn-line) 70%, transparent); }
   .tech-table-body > * + * { border-top: 1px solid color-mix(in srgb, var(--tn-line) 40%, transparent); }
   .tech-table-row:hover { background-color: color-mix(in srgb, var(--tn-solid) 7%, transparent); }
+  /* Item name of those tables with its icon before it (TechIcon: brand logo or generic icon), aligned with the first line. */
+  .tech-name { @apply flex items-start gap-2; }
+  .tech-icon { @apply mt-px flex-none; }
   /* Left edge in the hue of the page (tone class sets --tn-*): the optional project hint card of /eventos. */
   .hue-edge.hue-edge { border-left: 5px solid var(--tn-solid); background-color: var(--tn-bg); }
 

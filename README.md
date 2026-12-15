@@ -109,6 +109,7 @@ Brand blue `#00428A`, yellow `#FFC107` and the rest of the tokens, components an
 | `CollapsibleLegend` | «Cómo leer…» legends: native `<details>`, open from 700 px, folded below |
 | `DataGate` | Waits for a `public/data` file: skeleton while loading, error with retry, then renders `children(data)` |
 | `RouteLoader` | Wraps a lazy page: skeleton while its chunk downloads, «Reintentar» when it fails |
+| `TechIcon` | Icon before a hardware or software item: official [Simple Icons](https://simpleicons.org) logo (CC0) or generic lucide icon, from the keyword map of `src/lib/tech-icons.js`. To add a brand, add `brand('siName', 'keywords')` there and run `npm run build:tech-icons`: it writes `src/lib/tech-icons-data.js` (only title, hex and path, from the `simple-icons` dev dependency); commit it, CI fails when it is stale |
 
 ## Development
 
