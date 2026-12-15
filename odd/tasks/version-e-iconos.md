@@ -15,7 +15,7 @@ Branches: `feat/version-1.0.0` (T1, its own PR → v1.0.0), then `feat/iconos-of
 
 ## Tasks
 
-- T1. S1,S2,S3,S6,S7 — Version: next-version logic + tests, build-time injection, footer, tag + GitHub Release after deploy, README. HIGH RISK (item 5). Commit: —
+- T1. S1,S2,S3,S6,S7 — Version: next-version logic + tests, build-time injection, footer, tag + GitHub Release after deploy, README. HIGH RISK (item 5). Commit: 95f2941
 - T2. S1,S4,S5,S6,S7 — Official icons in the hardware/software tables, keyword map + tests, contrast, dependency. HIGH RISK (item 5, new dependency). Commit: —
 
 ## Log
