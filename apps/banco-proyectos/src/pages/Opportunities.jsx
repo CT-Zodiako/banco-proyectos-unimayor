@@ -126,7 +126,7 @@ export default function Opportunities() {
         registerStatus={registerStatus}
     />;
 
-    return <div className="py-8 space-y-5">
+    return <div className="pb-8 pt-0 space-y-5">
         <PageHeader
             hue="projects"
             icon={<BookmarkCheck size={26} />}

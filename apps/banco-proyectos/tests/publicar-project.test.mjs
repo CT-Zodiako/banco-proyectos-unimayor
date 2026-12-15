@@ -1,4 +1,5 @@
-// Project selection and the rows of the journal list, checked against the committed journal data.
+// Project selection and the rows of the journal list: the committed (public) journals with a SYNTHETIC project, because the real
+// projects and their matches are private (Firestore, after sign-in).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +8,13 @@ import { ADVANCED_DEFAULTS, affinity, assessment } from '../src/lib/publicar/tab
 
 const data = JSON.parse(readFileSync(new URL('../public/data/publicar-data.json', import.meta.url), 'utf8'));
 const journalsById = new Map(data.journals.map((journal) => [journal.id, journal]));
-const project = data.projects[0];
+const FITS = ['fuerte', 'tecnologia', 'sector'];
+const project = {
+    id: 'proj_001', number: 1, emoji: '🔬', title: 'Proyecto de prueba 1', area: 'SBC-IoT', sector: 'Sector de prueba', level: 'Intermedio',
+    problem: 'Problema de prueba.', description: 'Descripción de prueba.', objective: 'Objetivo de prueba.', skills: ['Habilidad de prueba'],
+    themes: { tech: ['iot_redes', 'electronica'], domain: [] },
+    matches: data.journals.slice(0, 6).map((journal, i) => ({ journal_id: journal.id, fit: FITS[i % 3], score: 6.5 - i * 0.4, themes: ['electronica'] })),
+};
 
 test('the project comes from ?p= and, as the old page did, from the hash when there is no query', () => {
     assert.equal(requestedProjectId('?p=proj_001', ''), 'proj_001');

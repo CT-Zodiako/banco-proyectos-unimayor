@@ -47,6 +47,14 @@ function ProjectEmptyState({ projects, onSelect, onOpenCatalog }) {
 }
 
 function ProjectPicker({ projects, onSelect }) {
+    // The projects are private: without a session there is nothing to choose from, only the way to sign in.
+    if (projects.length === 0) {
+        return (
+            <p className="max-w-[720px] rounded-2xl border border-gray-200 bg-white p-[18px] text-[14.5px] text-gray-700">
+                Para elegir un proyecto, <Link to="/proyectos" className="link-action focus-ring rounded">ingresa con tu correo @unimayor.edu.co</Link>.
+            </p>
+        );
+    }
     return (
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-[18px] max-w-[720px]">
             <label htmlFor="publicar-picker-select" className="field-label mb-1.5">Proyecto</label>
@@ -106,7 +114,7 @@ function DondePublicarPage({ publicarData }) {
     const selectProject = (id) => navigate({ search: projectsById.has(id) ? `?p=${encodeURIComponent(id)}` : '' }, { replace: true });
 
     return (
-        <div className="py-6 space-y-4" style={{ paddingBottom: trayVisible ? trayHeight : undefined }}>
+        <div className="pb-6 pt-0 space-y-4" style={{ paddingBottom: trayVisible ? trayHeight : undefined }}>
             <PageHeader
                 hue="journals"
                 icon={project ? project.emoji || '📁' : '🔎'}

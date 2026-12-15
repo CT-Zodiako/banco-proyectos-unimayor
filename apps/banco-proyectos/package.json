@@ -5,18 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/build-projects-index.mjs",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx,mjs,cjs --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test": "npm run test:unit && npm run test:dom",
     "test:unit": "node --test \"tests/*.test.mjs\"",
-    "test:dom": "vitest run",
-    "check:area": "node scripts/check-area.mjs",
-    "build:projects-index": "node scripts/build-projects-index.mjs",
-    "export:projects": "node scripts/export-projects.mjs ../../pipelines/donde-publicar/data/projects.json"
+    "test:dom": "vitest run"
   },
   "dependencies": {
+    "firebase": "^11.10.0",
     "framer-motion": "^11.0.3",
     "lucide-react": "^0.331.0",
     "react": "^18.2.0",
@@ -24,6 +21,7 @@
     "react-router-dom": "^6.22.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",

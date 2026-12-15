@@ -1,7 +1,7 @@
 """Build the JSON files read by the React app (apps/banco-proyectos/public/data) from the project bundle, the DOAJ CSV
 and the SCImago CSV.
 
-publicar-data.json holds the projects and the journals suggested for them; publicar-catalog.json holds every
+publicar-data.json holds the journals suggested for the bank projects (the projects and their matches go to a private file, see --projects-out); publicar-catalog.json holds every
 diamond open access journal with a SCImago quartile (fetched on demand by the catalog tab).
 
 Usage (from the repository root):
@@ -35,7 +35,10 @@ def scimago_edition(path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--projects", default=ROOT / "data/projects.json", type=pathlib.Path)
+    parser.add_argument("--projects", default=ROOT / "data/projects.json", type=pathlib.Path,
+                        help="PRIVATE bank projects export (a local copy, not in the repository); without it no project matches are made")
+    parser.add_argument("--projects-out", default=ROOT / "data/private/finder-revistas.json", type=pathlib.Path,
+                        help="where the projects with their journal matches go: private, never part of the public JSON")
     parser.add_argument("--doaj", default=ROOT / "data/raw/doaj/journals.csv", type=pathlib.Path)
     parser.add_argument("--scimago", default=ROOT / "data/raw/scimago/scimagojr.csv", type=pathlib.Path)
     parser.add_argument("--templates", default=ROOT / "data/templates.json", type=pathlib.Path,
@@ -46,12 +49,16 @@ def main(argv=None):
     parser.add_argument("--catalog-out", default=DEFAULT_CATALOG_OUT, type=pathlib.Path)
     args = parser.parse_args(argv)
 
-    for path in (args.projects, args.doaj, args.scimago):
+    for path in (args.doaj, args.scimago):
         if not path.is_file():
             print(f"error: missing input file {path}", file=sys.stderr)
             return 1
 
-    raw_projects = json.loads(args.projects.read_text(encoding="utf-8"))
+    if args.projects.is_file():
+        raw_projects = json.loads(args.projects.read_text(encoding="utf-8"))
+    else:
+        print(f"warning: no projects file {args.projects}: the journals are refreshed without project matches", file=sys.stderr)
+        raw_projects = []
     projects = [dp.normalize_project(p) for p in raw_projects]
     with args.doaj.open(encoding="utf-8", newline="") as handle:
         doaj = dp.load_doaj(handle)
@@ -88,11 +95,19 @@ def main(argv=None):
                     "diamond_ranked_journals": len(journals), "doaj_downloaded": doaj_date.isoformat(),
                     "scimago_edition": scimago_edition(args.scimago)},
         "themes": {theme: spec["label"] for theme, spec in dp.THEMES.items()},
-        "projects": projects,
+        # The projects are private (Firestore, after sign-in): the public file never carries them.
+        "projects": [],
         "journals": [slim(j) for j in journals if j["id"] in used],
     }
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(dp.render_json(payload), encoding="utf-8")
+    if projects:
+        # publicar-data.json only keeps the journals that some project matches, so without the private projects it is left untouched
+        # (an empty one would orphan the matches the signed-in finder reads from Firestore). Only the catalog is refreshed.
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(dp.render_json(payload), encoding="utf-8")
+        args.projects_out.parent.mkdir(parents=True, exist_ok=True)
+        args.projects_out.write_text(dp.render_json(projects), encoding="utf-8")
+    else:
+        print(f"note: {args.out.name} was not rewritten (it needs the private projects)", file=sys.stderr)
     catalog = [slim(j) for j in journals if not dp.is_humanities_led([c["name"] for c in j["categories"]])]
     args.catalog_out.parent.mkdir(parents=True, exist_ok=True)
     args.catalog_out.write_text(dp.render_json(catalog), encoding="utf-8")

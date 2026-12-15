@@ -1,7 +1,7 @@
 # ¿Dónde publicar este proyecto? — journal finder for the UNIMAYOR IoT project bank
 
 React page (a route of the project bank) that suggests, for each project of the
-[Banco de Proyectos IoT](https://banco-proyectos-unimayor-production.up.railway.app/proyectos), journals that are:
+[Banco de Proyectos IoT](https://proyectos-sbc-iot.web.app/proyectos), journals that are:
 
 1. **Indexed** — have a best quartile (Q1–Q4) in [SCImago](https://www.scimagojr.com/).
 2. **Free to publish** — [DOAJ](https://doaj.org/) lists no APC *and* no other fees.
@@ -33,7 +33,8 @@ instructions, DOAJ and SCImago.
 | `pipeline/donde_publicar.py` | Loading, filtering, joining and matching logic |
 | `pipeline/build.py` | Command that generates `publicar-data.json` and `publicar-catalog.json` |
 | `tests/` | Pipeline tests (Python `unittest`); the tests of the page logic are `apps/banco-proyectos/tests/publicar-*.test.mjs` |
-| `data/projects.json` | Projects exported from `apps/banco-proyectos` (`npm run export:projects`) |
+| `data/projects.json` | **Private, not versioned**: a local copy of the bank projects (`~/banco-proyectos-privado/pipeline-projects.json`). Without it only the catalog is refreshed |
+| `data/private/` | **Private, not versioned**: output with the projects and their journal matches (`finder-revistas.json`), loaded into Firestore with `firebase/scripts/import-banks.mjs` |
 | `data/templates.json` | Template files found by `python3 -E -m pipeline.templates` (optional input of the build) |
 | `data/raw/` | DOAJ CSV (not versioned) and SCImago CSV (versioned, replaced by hand once a year) |
 | `odd/tasks/donde-publicar.md` | Feature specification and decision log |
@@ -44,8 +45,8 @@ The workflow `.github/workflows/actualizar-datos.yml` runs these steps every Mon
 root README). It downloads DOAJ but reuses the versioned SCImago CSV, so step 3 is the only manual step, once a year
 when SCImago publishes a new ranking. Run the steps by hand only to check a change locally.
 
-1. **Projects**: exported from the project bank in this repository (all areas):
-   `cd ../../apps/banco-proyectos && npm run export:projects` writes `data/projects.json`.
+1. **Projects** (optional, private): copy your local private export to `data/projects.json` (it is git-ignored). Without it the build writes only `publicar-catalog.json`
+   and leaves `publicar-data.json` untouched. With it, `publicar-data.json` keeps `projects: []` and the projects with their matches go to `data/private/finder-revistas.json`.
 2. **DOAJ**: `curl -L -o data/raw/doaj/journals.csv https://doaj.org/csv`
 3. **SCImago**: SCImago blocks automated downloads. Open
    <https://www.scimagojr.com/journalrank.php>, click **Download data** and save the file as
@@ -119,5 +120,5 @@ keeps only strict template files: `.docx/.dotx/.doc/.dot/.tex/.zip` links whose 
 
 `python3 -E -m pipeline.templates` reads the journals of `publicar-data.json` (option `--data`).
 
-After changing projects in the bank, regenerate: `npm run export:projects` (in `apps/banco-proyectos`), then
-`python3 -E -m pipeline.build` here.
+After changing the private projects, regenerate: put the new export in `data/projects.json`, run `python3 -E -m pipeline.build` here, and load
+`data/private/finder-revistas.json` into Firestore (see the root README, «Private banks and sign-in»).

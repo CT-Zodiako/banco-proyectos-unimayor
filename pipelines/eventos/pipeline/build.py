@@ -1,6 +1,6 @@
 """Build apps/banco-proyectos/public/data/eventos.json from WikiCFP, ccf-deadlines, Devpost and data/manual-events.json.
 
-Also adds the bank project profiles (topics, keywords) from ../donde-publicar/data/projects.json.
+The bank project profiles (topics, keywords) built from the private ../donde-publicar/data/projects.json go to a private file (--projects-out), not to eventos.json.
 
 Downloads are saved under data/raw/ (not versioned); --offline rebuilds from those saved files.
 
@@ -31,7 +31,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--manual", default=ROOT / "data/manual-events.json", type=pathlib.Path)
     parser.add_argument("--projects", default=ROOT.parent / "donde-publicar/data/projects.json",
-                        type=pathlib.Path, help="bank projects export (npm run export:projects)")
+                        type=pathlib.Path, help="PRIVATE bank projects export (a local copy, not in the repository)")
+    parser.add_argument("--projects-out", default=ROOT / "data/private/finder-eventos.json", type=pathlib.Path,
+                        help="where the project profiles go: private, never part of the public JSON")
     parser.add_argument("--raw", default=ROOT / "data/raw", type=pathlib.Path, help="download cache")
     parser.add_argument("--out", default=DEFAULT_OUT, type=pathlib.Path)
     parser.add_argument("--offline", action="store_true", help="read data/raw/ instead of downloading")
@@ -94,7 +96,11 @@ def main(argv=None):
     for event in events:
         counts[event["source"]] += 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(ev.render_json(ev.build_payload(events, counts, today, projects)), encoding="utf-8")
+    # The projects are private (Firestore, after sign-in): the public file never carries them.
+    args.out.write_text(ev.render_json(ev.build_payload(events, counts, today, [])), encoding="utf-8")
+    if projects:
+        args.projects_out.parent.mkdir(parents=True, exist_ok=True)
+        args.projects_out.write_text(ev.render_json(projects), encoding="utf-8")
     print(f"deduplicated {cleaning['deduplicated']} events, cleaned {cleaning['titles_cleaned']} titles")
     print(" ".join(f"{name}={count}" for name, count in counts.items())
           + f" events={len(events)} projects={len(projects)} out={args.out}")

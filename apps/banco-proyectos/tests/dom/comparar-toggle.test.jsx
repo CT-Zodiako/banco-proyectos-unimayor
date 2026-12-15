@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { mockDataFetch, renderApp } from './helpers.jsx';
 import { PROJECT_ID, publicarFixture } from './fixtures.js';
-import { projects } from '../../src/data/projects/index.js';
+import { projects } from '../fixtures/projects.mjs';
 import { splitProjectTitle } from '../../src/lib/catalog.js';
 
 const titleOf = (id) => splitProjectTitle(projects.find((project) => project.id === id).titulo).title;

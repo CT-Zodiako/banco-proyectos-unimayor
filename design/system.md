@@ -269,3 +269,106 @@ Sources: `apps/banco-proyectos/src/pages/Eventos.jsx`, `apps/banco-proyectos/src
 - Exactly one `h1`; headings do not skip levels (known gap: journal cards of `/donde-publicar` are `h3` under the `h1`, in `src/components/publicar/ResultItem.jsx`).
 - Every button and link has an accessible name; icons are `aria-hidden`; form fields have a visible label and, when useful, a helper (`aria-describedby`).
 - Touch targets of buttons and chips are at least 32-36px tall; nothing overflows horizontally at 390px.
+
+## Custom properties of the meaning hues (source: `apps/banco-proyectos/src/index.css` `:root`)
+
+Synced on 2026-12-03 against `index.css`. These are the raw tokens behind the tone classes (`.tn-*`), the button gradients and the
+generic hue variables (`.hue-card`, `.hue-edge`) described above; the tables give each custom property and its value.
+
+### Tone tokens (`--tone-<name>-{bg,fg,line,solid}`): tint, text, border and solid mark of each meaning hue
+
+| Token | Value |
+|---|---|
+| `--tone-journals-bg` | `#F0FDFA` |
+| `--tone-journals-fg` | `#134E4A` |
+| `--tone-journals-line` | `#5EEAD4` |
+| `--tone-journals-solid` | `#0F766E` |
+| `--tone-events-bg` | `#FAF5FF` |
+| `--tone-events-fg` | `#581C87` |
+| `--tone-events-line` | `#D8B4FE` |
+| `--tone-events-solid` | `#7E22CE` |
+| `--tone-events2-bg` | `#EDE9FE` |
+| `--tone-events2-fg` | `#4C1D95` |
+| `--tone-events2-line` | `#C4B5FD` |
+| `--tone-events2-solid` | `#6D28D9` |
+| `--tone-q1-bg` | `#DCFCE7` |
+| `--tone-q1-fg` | `#14532D` |
+| `--tone-q1-line` | `#86EFAC` |
+| `--tone-q1-solid` | `#15803D` |
+| `--tone-q2-bg` | `#E0E7FF` |
+| `--tone-q2-fg` | `#312E81` |
+| `--tone-q2-line` | `#A5B4FC` |
+| `--tone-q2-solid` | `#4F46E5` |
+| `--tone-q3-bg` | `#FEF3C7` |
+| `--tone-q3-fg` | `#78350F` |
+| `--tone-q3-line` | `#FCD34D` |
+| `--tone-q3-solid` | `#B45309` |
+| `--tone-q4-bg` | `#FFE4E6` |
+| `--tone-q4-fg` | `#881337` |
+| `--tone-q4-line` | `#FDA4AF` |
+| `--tone-q4-solid` | `#BE123C` |
+| `--tone-good-bg` | `#DCFCE7` |
+| `--tone-good-fg` | `#14532D` |
+| `--tone-good-line` | `#86EFAC` |
+| `--tone-good-solid` | `#15803D` |
+| `--tone-fair-bg` | `#FEF3C7` |
+| `--tone-fair-fg` | `#78350F` |
+| `--tone-fair-line` | `#FCD34D` |
+| `--tone-fair-solid` | `#B45309` |
+| `--tone-low-bg` | `#FFE4E6` |
+| `--tone-low-fg` | `#881337` |
+| `--tone-low-line` | `#FDA4AF` |
+| `--tone-low-solid` | `#BE123C` |
+| `--tone-lang-bg` | `#DBEAFE` |
+| `--tone-lang-fg` | `#1E3A8A` |
+| `--tone-lang-line` | `#93C5FD` |
+| `--tone-lang-solid` | `#1D4ED8` |
+| `--tone-review-bg` | `#F1F5F9` |
+| `--tone-review-fg` | `#334155` |
+| `--tone-review-line` | `#CBD5E1` |
+| `--tone-review-solid` | `#475569` |
+| `--tone-projects-bg` | `#EFF6FF` |
+| `--tone-projects-fg` | `#00428A` |
+| `--tone-projects-line` | `#93C5FD` |
+| `--tone-projects-solid` | `#00428A` |
+
+### Button gradient tokens (`--btn-journals-*`, `--btn-events-*`): «Dónde publicar» (teal) and «Ver eventos» (purple)
+
+| Token | Value |
+|---|---|
+| `--btn-journals-from` | `#0F766E` |
+| `--btn-journals-to` | `#115E59` |
+| `--btn-journals-hover-from` | `#115E59` |
+| `--btn-journals-hover-to` | `#134E4A` |
+| `--btn-journals-soft-text` | `#F0FDFA` |
+| `--btn-journals-glow` | `17 94 89` |
+| `--btn-events-from` | `#7E22CE` |
+| `--btn-events-to` | `#6B21A8` |
+| `--btn-events-hover-from` | `#6B21A8` |
+| `--btn-events-hover-to` | `#581C87` |
+| `--btn-events-soft-text` | `#FAF5FF` |
+| `--btn-events-glow` | `107 33 168` |
+
+### Generic hue variables (`--hue-*`): set per page by `.hue-card`, `.hue-edge` and the page header, from the tone that applies
+
+| Token | Value |
+|---|---|
+| `--hue-from` | `var(--btn-journals-from)` |
+| `--hue-to` | `var(--btn-journals-to)` |
+| `--hue-hover-from` | `var(--btn-journals-hover-from)` |
+| `--hue-hover-to` | `var(--btn-journals-hover-to)` |
+| `--hue-glow` | `var(--btn-journals-glow)` |
+| `--hue-soft-text` | `var(--btn-journals-soft-text)` |
+| `--hue-tint` | `var(--tone-journals-bg)` |
+| `--hue-fg` | `var(--tone-journals-fg)` |
+| `--hue-solid` | `var(--tone-journals-solid)` |
+
+## Components and patterns added since the last sync
+
+Sources: `apps/banco-proyectos/src/index.css`, `src/components/PatentInfo.jsx`, `src/components/RequireInstitutional.jsx`, `src/pages/Patentes.jsx`, `src/pages/PatentDetail.jsx`.
+
+- **`.tech-table`, `.tech-table-head`, `.tech-table-body`, `.tech-table-row`** (`index.css`): translucent tint of the hue (`--tn-solid`, `--tn-line`) that fades downward; hardware uses `.tn-journals` (teal), software `.tn-events` (purple). Also used by the patent detail sections for Hardware and Software.
+- **`.project-panel-slide` overrides** (`index.css`): inside the right-hand panel the journal card is one column whatever the screen width: `.result-card` grid `84px 1fr`, `.result-actions` as a wrapping row, `.assess-split` block and `.assess-grid` single column, so «Cumple» and «No cumple» stack.
+- **Patent bank** («Proyectos de patentes», `/patentes`, `/patente/:id`): same catalog layout as the project bank (filter column 300px, `rounded-2xl` cards, `.badge-area` / `.badge-sector` / `.badge-level`, `.page-btn` pagination). Cards use the project emoji tile; lines add the `.btn-events` and `.btn-journals` buttons. Detail: the line's project page plus a «Potencial de patente» block (`rounded-3xl`, gradient `blue-50/60 → white → purple-50/40`) with stat tiles and section cards.
+- **Patent palette** (`PatentInfo.jsx`, Tailwind default colors): blue, teal, purple, amber, rose and emerald, each as `*-50` tile / `*-700` icon / `*-200` border, section card with a 4px left border `*-500` on a `*-50/70 → white` gradient, and a `*-100` icon chip. Used only to tell the patent data groups apart; the meaning hues of journals and events keep their own tokens.
+- **Sign-in screen** (`RequireInstitutional.jsx`, design `design/ingreso-institucional/01-panel-dividido.html`): two panels in a `rounded-3xl` card with `shadow-xl`. Left: gradient `institutional-blue → #0B5BB5 → blue-600`, decorative circles (`institutional-yellow/15`, `white/10`), white text, `text-blue-100` body, yellow emphasis. Right: `institutional-light` background and a white `rounded-[20px]` card with `.badge-area` for the domain, an outlined Google button (min-height 50px, `rounded-xl`, `border-sem-control-line`, hover border `institutional-blue`), an attention message (`sem-attention-bg`, yellow border) and an info note (`sem-area-bg`, `sem-area-line`). The two panels stack below 860px.

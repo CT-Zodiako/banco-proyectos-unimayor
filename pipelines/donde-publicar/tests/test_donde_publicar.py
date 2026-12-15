@@ -162,7 +162,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_project_title_adds_technology_themes(self):
         project = {"area": "IoT Industrial 4.0 y Manufactura Inteligente", "sector": "Industria - Control de calidad",
-                   "title": "Sistema de Control de Calidad Automatizado con Visión Artificial"}
+                   "title": "Proyecto de prueba con Visión Artificial"}
         tech, _ = dp.project_themes(project)
         self.assertIn("vision", tech)
         self.assertIn("industria40", tech)
@@ -355,7 +355,7 @@ class BuildCliTests(unittest.TestCase):
 
     def args(self, **overrides):
         paths = {"projects": "projects.json", "doaj": "doaj.csv", "scimago": "scimago.csv",
-                 "out": "data.json", "catalog-out": "catalog.json"}
+                 "out": "data.json", "catalog-out": "catalog.json", "projects-out": "private/finder-revistas.json"}
         paths.update(overrides)
         argv = []
         for key, name in paths.items():
@@ -376,7 +376,8 @@ class BuildCliTests(unittest.TestCase):
         self.assertEqual([j["title"] for j in data["journals"]], ["Agro Engineering"])
         self.assertIn("aims_scope_url", data["journals"][0])
         self.assertEqual(data["journals"][0]["publindex"], "A2")
-        match = data["projects"][0]["matches"][0]
+        self.assertEqual(data["projects"], [], "the public file never carries the private projects")
+        match = self.read_json("private/finder-revistas.json")[0]["matches"][0]
         self.assertEqual((match["journal_id"], match["fit"]), ("7", "fuerte"))
         catalog = self.read_json("catalog.json")
         self.assertEqual([j["title"] for j in catalog], ["Agro Engineering"])

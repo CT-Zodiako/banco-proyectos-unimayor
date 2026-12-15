@@ -10,17 +10,23 @@ const ProjectHint = ({ projects, onSelect }) => (
                 <p className="m-0 mt-0.5 text-[13px] text-sem-text-2">Es opcional: sin proyecto ves todos los eventos vigentes.</p>
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                <label htmlFor="event-project" className="text-sm font-semibold text-gray-700">Proyecto</label>
-                <select
-                    id="event-project"
-                    value=""
-                    onChange={(event) => event.target.value && onSelect(event.target.value)}
-                    className="field-select w-full min-w-0 sm:w-[260px]"
-                >
-                    <option value="">Sin proyecto</option>
-                    {projects.map((project) => <option key={project.id} value={project.id}>{project.title}</option>)}
-                </select>
-                <Link to="/proyectos" className="btn btn-secondary focus-ring">Elegir un proyecto</Link>
+                {projects.length > 0 && (
+                    <>
+                        <label htmlFor="event-project" className="text-sm font-semibold text-gray-700">Proyecto</label>
+                        <select
+                            id="event-project"
+                            value=""
+                            onChange={(event) => event.target.value && onSelect(event.target.value)}
+                            className="field-select w-full min-w-0 sm:w-[260px]"
+                        >
+                            <option value="">Sin proyecto</option>
+                            {projects.map((project) => <option key={project.id} value={project.id}>{project.title}</option>)}
+                        </select>
+                    </>
+                )}
+                <Link to="/proyectos" className="btn btn-secondary focus-ring">
+                    {projects.length > 0 ? 'Elegir un proyecto' : 'Ingresar para elegir un proyecto'}
+                </Link>
             </div>
         </div>
     </section>

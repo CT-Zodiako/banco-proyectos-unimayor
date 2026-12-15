@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { mockDataFetch, renderApp } from './helpers.jsx';
-import { projects } from '../../src/data/projects/index.js';
+import { projects } from '../fixtures/projects.mjs';
 import { filterProjects } from '../../src/lib/catalog.js';
 import { eventsForProjectUrl, wherePublishUrl } from '../../src/lib/links.js';
 
@@ -231,7 +231,7 @@ describe('main navigation', () => {
     it('has a «Proyectos» item to /proyectos, marked as the current page there', async () => {
         await open();
         const nav = screen.getByRole('navigation', { name: 'Principal' });
-        const item = within(nav).getByRole('link', { name: 'Proyectos' });
+        const item = within(nav).getByRole('link', { name: 'Proyectos de investigación' });
         expect(item.getAttribute('href')).toBe('/proyectos');
         expect(item.getAttribute('aria-current')).toBe('page');
         expect(within(nav).getByRole('link', { name: 'Eventos académicos' }).getAttribute('aria-current')).toBeNull();
@@ -243,19 +243,19 @@ describe('main navigation', () => {
         mockDataFetch();
         await renderApp('/eventos');
         await screen.findByRole('region', { name: 'Eventos encontrados' });
-        expect(current()).toEqual(['Eventos académicos']);
+        expect(current()).toEqual(['📅Eventos académicos']);
     });
 
     it('marks «Proyectos» on a project page and nothing in the nav on a page without item', async () => {
         mockDataFetch();
         await renderApp('/proyecto/proj_001');
-        await screen.findByRole('heading', { level: 1, name: /Monitoreo Agrícola Distribuido/ });
-        expect(current()).toEqual(['Proyectos']);
+        await screen.findByRole('heading', { level: 1, name: /Proyecto de prueba 1 de SBC-IoT/ });
+        expect(current()).toEqual(['🔬Proyectos de investigación']);
     });
 
     it('marks Mis oportunidades', async () => {
         mockDataFetch();
         await renderApp('/oportunidades');
-        expect(current()).toEqual(['Mis oportunidades']);
+        expect(current()).toEqual(['⭐Mis oportunidades']);
     });
 });

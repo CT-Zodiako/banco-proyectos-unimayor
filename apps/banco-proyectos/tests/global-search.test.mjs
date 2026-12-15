@@ -1,7 +1,7 @@
 // T10 of odd/tasks/mejora-visual.md: the pure part of the navbar's global search (projects, events, journals).
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { projects } from '../src/data/projects/index.js';
+import { projects } from './fixtures/projects.mjs';
 import { filterProjects } from '../src/lib/catalog.js';
 import { parseQuery } from '../src/lib/eventos/filters.js';
 import { parseFinderQuery } from '../src/lib/publicar/finderUrl.js';
@@ -86,9 +86,9 @@ test('the project total matches the catalog filter of /proyectos (same fields)',
 });
 
 test('a project result shows the title without the emoji and number prefix, plus area and level', () => {
-    const [first] = searchAll({ project: indexProjects(projects) }, 'Gateway IoT Multi-Protocolo')[0].items;
+    const [first] = searchAll({ project: indexProjects(projects) }, 'prueba 2 de SBC')[0].items;
     assert.equal(first.id, 'proj_002');
-    assert.equal(first.title, 'Gateway IoT Multi-Protocolo para Edificio Inteligente');
+    assert.equal(first.title, 'Proyecto de prueba 2 de SBC-IoT');
     assert.match(first.meta, /^[^·]+ · (Intermedio|Intermedio-Avanzado|Avanzado)$/);
     assert.equal(first.type, 'project');
 });
@@ -127,7 +127,7 @@ test('a journal result shows the country in Spanish and the quartile', () => {
 });
 
 test('targets: a project opens its page, an event filters /eventos by its title, a journal filters the catalog by its name', () => {
-    const [project] = searchAll({ project: indexProjects(projects) }, 'Gateway IoT Multi-Protocolo')[0].items;
+    const [project] = searchAll({ project: indexProjects(projects) }, 'prueba 2 de SBC')[0].items;
     assert.deepEqual(resultTarget(project), { to: '/proyecto/proj_002' });
 
     const [ev] = searchAll({ event: indexEvents([event('e1', 'ANT 2027 & más')], '2026-01-01') }, 'ant')[0].items;

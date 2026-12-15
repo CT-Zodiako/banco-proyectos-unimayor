@@ -3,7 +3,7 @@
 // difference check and the row model of the comparison table (built from the real project data).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { projects } from '../src/data/projects/index.js';
+import { projects } from './fixtures/projects.mjs';
 import {
     COMPARE_PATH, COMPARE_STORAGE_KEY, FULL_MESSAGE, MAX_COMPARE, NOT_INFORMED,
     buildComparison, compareUrl, loadSelection, parseIds, resolveIds, saveSelection, serializeIds, splitDescription, toggleId,
@@ -93,10 +93,10 @@ test('the session copy of the selection: save, load, empty list forgets it, bad 
 
 test('splitDescription: the Problema and Descripción paragraphs without their labels; missing parts are empty', () => {
     const full = splitDescription(byId('proj_001').descripcion);
-    assert.match(full.problema, /^Los agricultores carecen de información/);
-    assert.match(full.descripcion, /^Red de sensores distribuidos en cultivo/);
-    // the 10 projects that only have a Problema paragraph
-    const onlyProblem = splitDescription(byId('proj_041').descripcion);
+    assert.match(full.problema, /^Problema de prueba 1 /);
+    assert.match(full.descripcion, /^Descripción de prueba 1 /);
+    // a project that only has a Problema paragraph
+    const onlyProblem = splitDescription('Problema: Resumen Breve de prueba.');
     assert.match(onlyProblem.problema, /^Resumen Breve/);
     assert.equal(onlyProblem.descripcion, '');
     assert.deepEqual(splitDescription('Sin etiquetas'), { problema: 'Sin etiquetas', descripcion: '' });
@@ -128,7 +128,7 @@ test('buildComparison: one column per project with its emoji, number, title and 
     const model = buildComparison([byId('proj_001'), byId('proj_002'), byId('proj_161')]);
     assert.deepEqual(model.columns.map((column) => column.id), ['proj_001', 'proj_002', 'proj_161']);
     assert.deepEqual(model.columns[0], {
-        id: 'proj_001', emoji: '🌾', number: 1, kicker: 'Proyecto 1', title: 'Sistema de Monitoreo Agrícola Distribuido con MQTT',
+        id: 'proj_001', emoji: '🌾', number: 1, kicker: 'Proyecto 1', title: 'Proyecto de prueba 1 de SBC-IoT',
     });
     assert.equal(model.columns[2].kicker, 'Proyecto 161');
     assert.equal(model.columns[2].emoji, '🦾');
@@ -156,7 +156,7 @@ test('buildComparison: cells carry the values of each project', () => {
     assert.equal(rowOf(model, 'duracion').cells[0].text, one.duracion);
     assert.equal(rowOf(model, 'presupuesto').cells[0].text, one.presupuesto);
     assert.deepEqual(rowOf(model, 'nivel').cells.map((cell) => [cell.text, cell.rank]), [['Intermedio', 1], ['Avanzado', 3]]);
-    assert.match(rowOf(model, 'problema').cells[0].text, /^Los agricultores carecen/);
+    assert.match(rowOf(model, 'problema').cells[0].text, /^Problema de prueba 1 /);
 
     const hardware = rowOf(model, 'hardware').cells[0];
     assert.equal(hardware.count, one.hardware_tabla.length);
@@ -170,16 +170,16 @@ test('buildComparison: cells carry the values of each project', () => {
 
 test('buildComparison: objectives without the emoji, the label or the bullet', () => {
     const model = buildComparison([byId('proj_001'), byId('proj_161')]);
-    assert.match(rowOf(model, 'general').cells[0].text, /^Desarrollar un sistema de monitoreo agrícola distribuido/);
+    assert.match(rowOf(model, 'general').cells[0].text, /^Objetivo general de prueba 1\./);
     const specific = rowOf(model, 'especificos').cells[1];
     assert.equal(specific.items.length, 3);
     assert.ok(specific.items.every((item) => !item.startsWith('•') && !item.includes('Objetivos Específicos')));
-    assert.match(specific.items[0], /^Adquirir dos canales de EMG/);
+    assert.match(specific.items[0], /^Objetivo específico de prueba 1/);
 });
 
 test('buildComparison: a value the data lacks says «No informado»', () => {
     assert.equal(NOT_INFORMED, 'No informado');
-    const model = buildComparison([byId('proj_041'), byId('proj_001')]);
+    const model = buildComparison([{ ...byId('proj_041'), descripcion: 'Problema: Solo problema de prueba.' }, byId('proj_001')]);
     const description = rowOf(model, 'descripcion');
     assert.deepEqual(description.cells[0], { text: NOT_INFORMED, empty: true });
     assert.equal(description.cells[1].empty, false);

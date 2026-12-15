@@ -18,7 +18,7 @@ def fixture(project_id):
 class ProjectProfileTest(unittest.TestCase):
     def test_sbc_iot_project(self):
         self.assertEqual(pr.project_profile(fixture("proj_001")), {
-            "id": "proj_001", "title": "Sistema de Monitoreo Agrícola Distribuido con MQTT", "emoji": "🌾",
+            "id": "proj_001", "title": "Sistema de monitoreo agrícola de prueba con MQTT", "emoji": "🌾",
             "area": "SBC-IoT", "level": "Intermedio", "topics": ["IoT"],
             "keywords": ["mqtt", "agriculture", "precision agriculture", "esp32", "raspberry pi", "sensors",
                          "arduino", "time series"]})
@@ -26,7 +26,7 @@ class ProjectProfileTest(unittest.TestCase):
     def test_health_project(self):
         self.assertEqual(pr.project_profile(fixture("proj_151")), {
             "id": "proj_151",
-            "title": "Clasificador de Arritmias Cardíacas en ECG de Una Derivación con TinyML sobre ESP32-S3",
+            "title": "Clasificador de arritmias de prueba en ECG con TinyML sobre ESP32",
             "emoji": "🫀", "area": "Medicina con AIoT", "level": "Intermedio-Avanzado",
             "topics": ["IoT", "Inteligencia Artificial", "Machine Learning", "Salud y Bioingeniería"],
             "keywords": ["esp32", "tinyml", "ecg", "health", "deep learning"]})
@@ -34,14 +34,14 @@ class ProjectProfileTest(unittest.TestCase):
     def test_videogame_project(self):
         self.assertEqual(pr.project_profile(fixture("proj_103")), {
             "id": "proj_103",
-            "title": "Videojuego de Física con Experimentos Reales como Mecánica de Juego para Educación Media",
+            "title": "Videojuego de física de prueba con experimentos como mecánica de juego para Educación Media",
             "emoji": "🧲", "area": "Desarrollo de Videojuegos", "level": "Intermedio", "topics": ["Videojuegos"],
             "keywords": ["education", "games", "arduino", "sensors", "unity"]})
 
     def test_cybersecurity_project(self):
         self.assertEqual(pr.project_profile(fixture("proj_112")), {
             "id": "proj_112",
-            "title": "Centro de Operaciones de Seguridad (SOC) de Bajo Costo con Wazuh para Pymes del Cauca",
+            "title": "Centro de operaciones de seguridad (SOC) de prueba con Wazuh para Pymes",
             "emoji": "🛡️", "area": "Ciberseguridad", "level": "Intermedio-Avanzado", "topics": ["Ciberseguridad"],
             "keywords": ["siem", "smes", "commerce", "intrusion detection"]})
 
@@ -77,8 +77,9 @@ class ProjectProfilesTest(unittest.TestCase):
             pr.project_profiles(["proj_001"])
 
 
+@unittest.skipUnless(REAL_PROJECTS.is_file(), "the bank export is private and not in the repository (see pipelines/donde-publicar/README.md)")
 class RealProjectsFileTest(unittest.TestCase):
-    """The bank export read by the build by default (pipelines/donde-publicar/data/projects.json)."""
+    """The bank export read by the build by default (pipelines/donde-publicar/data/projects.json, a local private copy)."""
 
     @classmethod
     def setUpClass(cls):

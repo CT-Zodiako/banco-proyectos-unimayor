@@ -76,3 +76,21 @@ test('a failed load leaves another file that is still cached alone', async () =>
     await loader.load('good.json');
     assert.equal(calls, 2);
 });
+
+test('enrich completes what was downloaded and reset() forgets it', async () => {
+    let fetches = 0;
+    const loader = createDataLoader(async () => { fetches += 1; return okResponse({ journals: [1] }); }, '/', async (file, data) => ({ ...data, file, extra: true }));
+    assert.deepEqual(await loader.load('eventos.json'), { journals: [1], file: 'eventos.json', extra: true });
+    await loader.load('eventos.json');
+    assert.equal(fetches, 1);
+    loader.reset();
+    await loader.load('eventos.json');
+    assert.equal(fetches, 2);
+});
+
+test('a failing enrich is not kept: the next load() tries again', async () => {
+    let calls = 0;
+    const loader = createDataLoader(async () => okResponse({}), '/', async () => { calls += 1; if (calls === 1) throw new Error('boom'); return { ok: true }; });
+    await assert.rejects(loader.load('a.json'), /boom/);
+    assert.deepEqual(await loader.load('a.json'), { ok: true });
+});

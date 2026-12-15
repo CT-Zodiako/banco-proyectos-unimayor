@@ -50,7 +50,7 @@ const H4 = ({ children, icon: Icon }) => (
 // What the journal meets and misses for the project, in words, plus recommendations.
 function Assessment({ assessment }) {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-[18px] gap-y-2.5 mt-3 min-[1536px]:mt-2">
+        <div className="assess-grid grid grid-cols-1 md:grid-cols-2 gap-x-[18px] gap-y-2.5 mt-3 min-[1536px]:mt-2">
             <div className="tone-box tn-good self-start">
                 <H4 icon={CheckCircle2}>Cumple ({assessment.meets.length})</H4>
                 <Items list={assessment.meets} className="!text-[color:var(--tn-fg)]" mark="✓" />
@@ -73,7 +73,7 @@ function Assessment({ assessment }) {
 // primary action (instructions for authors), secondary actions (templates, save) and a tertiary "Más información" row.
 export default function ResultItem({ row: { journal, affinity, assessment }, open }) {
     return (
-        <article className={`${TONE_CLASS[journal.quartile.toLowerCase()] || ''} bg-white border border-gray-200 border-l-4 border-l-[color:var(--tn-solid)] rounded-2xl shadow-sm hover:shadow-md transition-shadow p-4 grid grid-cols-[84px_minmax(0,1fr)] md:grid-cols-[92px_minmax(0,1fr)_auto] gap-x-4 gap-y-3 items-start`}>
+        <article className={`result-card ${TONE_CLASS[journal.quartile.toLowerCase()] || ''} bg-white border border-gray-200 border-l-4 border-l-[color:var(--tn-solid)] rounded-2xl shadow-sm hover:shadow-md transition-shadow p-4 grid grid-cols-[84px_minmax(0,1fr)] md:grid-cols-[92px_minmax(0,1fr)_auto] gap-x-4 gap-y-3 items-start`}>
             <AffinityRing total={affinity.total} />
             {/* Below md the ring sits beside the title and the rest takes the full width (max-md:contents). */}
             <div className="min-w-0 max-md:contents">
@@ -102,14 +102,14 @@ export default function ResultItem({ row: { journal, affinity, assessment }, ope
                             <ChevronDown size={15} aria-hidden="true" className="flex-none transition-transform group-open:rotate-180" />
                         </summary>
                         {/* From 1536px the score breakdown and the assessment sit side by side instead of stretching over the full width. */}
-                        <div className="min-[1536px]:grid min-[1536px]:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] min-[1536px]:gap-x-10 min-[1536px]:items-start">
+                        <div className="assess-split min-[1536px]:grid min-[1536px]:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] min-[1536px]:gap-x-10 min-[1536px]:items-start">
                             <Breakdown affinity={affinity} />
                             <Assessment assessment={assessment} />
                         </div>
                     </details>
                 </div>
             </div>
-            <div className="col-span-full md:col-span-1 flex flex-col gap-2 items-stretch md:min-w-[200px]">
+            <div className="result-actions col-span-full md:col-span-1 flex flex-col gap-2 items-stretch md:min-w-[200px]">
                 <ExtLink url={journal.author_instructions_url} className="btn btn-journals">Instrucciones para autores</ExtLink>
                 <TemplateLinks journal={journal} />
                 <FavoriteButton journal={journal} />

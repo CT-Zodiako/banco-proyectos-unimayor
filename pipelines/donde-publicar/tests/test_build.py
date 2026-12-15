@@ -43,13 +43,23 @@ class BuildTest(unittest.TestCase):
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             code = build.main(["--projects", str(self.projects), "--doaj", str(self.doaj), "--scimago",
                                str(self.scimago), "--templates", str(self.tmp / "none.json"), "--out", str(self.out),
-                               "--catalog-out", str(self.catalog), *extra])
+                               "--catalog-out", str(self.catalog), "--projects-out", str(self.tmp / "private" / "finder.json"), *extra])
         return code, stdout.getvalue(), stderr.getvalue()
 
     def payload(self):
         text = self.out.read_text(encoding="utf-8")
         self.assertNotIn("window.", text)
         return json.loads(text)
+
+    def test_without_the_private_projects_only_the_catalog_is_refreshed(self):
+        self.out.parent.mkdir(parents=True)
+        self.out.write_text('{"kept": true}\n', encoding="utf-8")
+        code, stdout, stderr = self.run_build("--projects", str(self.tmp / "missing-projects.json"))
+        self.assertEqual(code, 0)
+        self.assertEqual(self.out.read_text(encoding="utf-8"), '{"kept": true}\n')
+        self.assertIn("warning: no projects file", stderr)
+        self.assertTrue(self.catalog.is_file())
+        self.assertFalse((self.tmp / "private" / "finder.json").exists())
 
     def test_records_doaj_date_option_and_scimago_edition_from_header(self):
         code, stdout, stderr = self.run_build("--doaj-date", "2026-11-09")

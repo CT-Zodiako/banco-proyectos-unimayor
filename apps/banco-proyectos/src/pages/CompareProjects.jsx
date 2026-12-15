@@ -168,7 +168,7 @@ const CompareProjects = () => {
         (boxRef.current ?? emptyRef.current)?.focus();
     }, [key]);
 
-    if (error) return <div className="py-8"><LoadError what="la comparación" onRetry={retry} /></div>;
+    if (error) return <div className="pb-8 pt-0"><LoadError what="la comparación" onRetry={retry} /></div>;
     if (loading) return <PageSkeleton what="la comparación" />;
 
     const notes = notesOf({ unknown, extra });
@@ -183,7 +183,7 @@ const CompareProjects = () => {
     };
 
     return (
-        <div className="space-y-5 py-8">
+        <div className="space-y-5 pb-8 pt-0">
             <PageHeader
                 hue="projects"
                 icon={<Scale size={26} />}

@@ -21,7 +21,7 @@ const ProjectsPage = () => {
     const areas = useMemo(() => [...new Set(projects.flatMap(areaTags))], [projects]);
 
     return (
-        <div className="py-8">
+        <div className="pb-8 pt-0">
             <CatalogHeader
                 summary={ready ? <><strong className="text-institutional-blue">{projects.length} proyectos</strong> en {areas.length} áreas · {NEW_AREAS.length} áreas nuevas este semestre</> : null}
             />
