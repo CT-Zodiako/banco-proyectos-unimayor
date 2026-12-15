@@ -53,6 +53,15 @@ export const BRANDS = [
     brand('siC', 'c', 'software'),
     brand('siR', 'r', 'software'),
     brand('siTypescript', 'typescript'),
+    brand('siJavascript', 'javascript|ecmascript|js'),
+    brand('siHtml5', 'html5?'),
+    brand('siCss', 'css[0-9]?'),
+    brand('siPhp', 'php[0-9]*'),
+    brand('siKotlin', 'kotlin'),
+    brand('siDart', 'dart'),
+    brand('siGo', 'golang|go(?! kart)', 'software'),
+    brand('siRust', 'rust', 'software'),
+    brand('siRstudioide', 'rstudio(?: ide)?'),
     brand('siOctave', 'octave'),
     // IoT, data and dashboards.
     brand('siNodered', 'node ?red'),
@@ -65,6 +74,7 @@ export const BRANDS = [
     brand('siPostgresql', 'postgres(?:ql)?|postgis'),
     brand('siSqlite', 'sqlite[0-9]*'),
     brand('siMariadb', 'mariadb'),
+    brand('siMysql', 'mysql'),
     brand('siMongodb', 'mongo(?: ?db)?'),
     brand('siFirebase', 'firebase|firestore'),
     brand('siSupabase', 'supabase'),
@@ -122,6 +132,7 @@ export const BRANDS = [
     brand('siKeycloak', 'keycloak'),
     brand('siGithubactions', 'github actions'),
     brand('siGithub', 'github'),
+    brand('siGitlab', 'gitlab'),
     brand('siGit', 'git'),
     brand('siPostman', 'postman'),
     brand('siSwagger', 'swagger|openapi'),
@@ -141,6 +152,7 @@ export const BRANDS = [
     brand('siKicad', 'kicad'),
     brand('siLtspice', 'ltspice'),
     brand('siFreecad', 'freecad'),
+    brand('siTinkercad', 'tinkercad'),
     brand('siBlender', 'blender'),
     brand('siInkscape', 'inkscape'),
     brand('siKrita', 'krita'),
@@ -184,7 +196,7 @@ const GENERIC = {
     software: [
         ['language', Code2, 'lenguajes?|languages?|firmware|scripts?|csharp|java|bash|shell|matlab'],
         ['library', Library, 'librerias?|library|libraries|bibliotecas?|frameworks?|sdk|toolkit|matplotlib|seaborn|pydicom|librosa|brainflow|psychopy|pillow|pil|pyaudio|pygame'],
-        ['ai', BrainCircuit, 'modelos?|models?|algoritmos?|algorithms?|redes neuronales|red neuronal|neural|machine learning|aprendizaje|random forest|svm|regresion|clustering|xgboost|lightgbm|label studio|cvat|clasificador(?:es)?|classifiers?|cnn|lstm|llm|ia|ai'],
+        ['ai', BrainCircuit, 'modelos?|models?|algoritmos?|algorithms?|redes neuronales|red neuronal|neural|machine learning|aprendizaje|inteligencia artificial|artificial intelligence|random forest|svm|regresion|clustering|rcnn|c ?means|k ?means|fuzzy|xgboost|lightgbm|label studio|cvat|clasificador(?:es)?|classifiers?|cnn|lstm|llm|ia|ai'],
         ['platform', LayoutDashboard, 'dashboards?|tableros?|panel(?:es)?|plataformas?|thingspeak|blynk|chirpstack|platforms?|interfaz|interfaces?|hmi|scada'],
         ['app', Smartphone, 'app|apps|aplicacion movil|aplicaciones moviles|movil|mobile'],
         ['web', Globe, 'web|websockets?|api|apis|rest|http[s]?|servidor web|navegador'],
@@ -200,11 +212,18 @@ const compile = (keywords) => new RegExp(` (?:${keywords})(?= )`);
 const BRAND_RULES = BRANDS.map((item) => ({ item, pattern: compile(item.keywords) }));
 const GENERIC_RULES = Object.fromEntries(Object.entries(GENERIC).map(([kind, rules]) => [kind, rules.map(([category, Icon, keywords]) => ({ item: { category, Icon }, pattern: compile(keywords) }))]));
 
-/** " raspberry pi 4 4 gb ": lowercase, no accents, C++ and C# kept as words, «°C» is a unit (not the C language),
-    every run of other characters one space. */
+/** " raspberry pi 4 4 gb ": lowercase, no accents, every run of other characters one space. A lone C or R must stay the
+    language only: NFKD turns «²» into 2 («I²C» → i2c, «R²» → r2), «º» into o («40 ºC» → 40 oc) and «℃» into «°C», a unit
+    («°C» → grados); «C/C++» is C++, «c/ » is «con», C++ and C# stay words, «R-CNN» / «C-Means» join into one word and «Go/No-Go» (a
+    test paradigm) is not the Go language. */
 function normalizeTechName(name) {
-    const plain = String(name ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-        .replace(/°\s*[cf](?![a-z0-9])/g, ' grados ').replace(/(^|[^a-z0-9])c\+\+/g, '$1 cpp ').replace(/(^|[^a-z0-9])c#/g, '$1 csharp ')
+    const plain = String(name ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/°\s*[cf](?![a-z0-9])/g, ' grados ')
+        .replace(/(^|[^a-z0-9])c\s*\/\s*c\+\+/g, '$1 cpp ')
+        .replace(/(^|\s)c\/(?=\s|$)/g, '$1 con ')
+        .replace(/(^|[^a-z0-9])c\+\+/g, '$1 cpp ').replace(/(^|[^a-z0-9])c#/g, '$1 csharp ')
+        .replace(/(^|[^a-z0-9])([cr])-(?=[a-z])/g, '$1$2')
+        .replace(/(^|[^a-z0-9])go\s*\/\s*no[\s-]*go(?![a-z0-9])/g, '$1 gonogo ')
         .replace(/[^a-z0-9]+/g, ' ').trim();
     return ` ${plain} `;
 }

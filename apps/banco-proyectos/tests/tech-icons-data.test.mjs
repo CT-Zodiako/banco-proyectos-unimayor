@@ -27,7 +27,7 @@ test('the generated file says it is generated, CC0 and from which simple-icons v
 
 test('every brand the resolver imports is in the data with only its title, a 6-hex color and a path', () => {
     const names = brandNames(resolverSource);
-    assert.equal(names.length, 112);
+    assert.equal(names.length, 124);
     assert.deepEqual(Object.keys(data).sort(), [...names].sort());
     for (const name of names) {
         const icon = data[name];
