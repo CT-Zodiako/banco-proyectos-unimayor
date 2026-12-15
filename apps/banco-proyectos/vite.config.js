@@ -78,6 +78,8 @@ function routePreload() {
 // https://vitejs.dev/config/
 export default defineConfig({
     plugins: [react(), routePreload()],
+    // The version shown in the footer (src/lib/version.js): deploy.yml sets APP_VERSION; without it the build is «dev».
+    define: { 'import.meta.env.APP_VERSION': JSON.stringify(process.env.APP_VERSION ?? '') },
     build: {
         rollupOptions: { output: { manualChunks } },
     },
