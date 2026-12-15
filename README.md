@@ -212,10 +212,11 @@ No Python pipeline runs at deploy time: the public journal and event data are ge
 
 ### CI/CD
 
-GitHub Actions deploys production; there is no other deploy target. The reusable workflow [`deploy.yml`](.github/workflows/deploy.yml) has two jobs: `build` runs `npm ci`
-and the Vite build without any Google credential and hands `apps/banco-proyectos/dist` over as an artifact; `deploy` (GitHub Environment `production`) installs the
-Firebase CLI pinned in `firebase/package-lock.json` and runs `firebase deploy --only hosting,firestore:rules --project proyectos-sbc-iot`. Only `deploy` may request
-the OIDC token. The run summary links the live site, https://proyectos-sbc-iot.web.app.
+GitHub Actions deploys production; there is no other deploy target. The reusable workflow [`deploy.yml`](.github/workflows/deploy.yml) has three jobs: `build` computes
+the version («Versions»), runs `npm ci` and the Vite build with it without any Google credential and hands `apps/banco-proyectos/dist` over as an artifact; `deploy`
+(GitHub Environment `production`) installs the Firebase CLI pinned in `firebase/package-lock.json` and runs
+`firebase deploy --only hosting,firestore:rules --project proyectos-sbc-iot`; `release` tags a new version once it is live. Only `deploy` may request the OIDC token
+and only `release` may write to the repository. The run summary links the live site, https://proyectos-sbc-iot.web.app.
 
 | What deploys | When |
 |---|---|
@@ -318,7 +319,7 @@ repository settings; then delete the local file. A key is a password: **never co
    a pull request and the status checks `web`, `pipelines` and `firebase` before merging. Without it, a commit can reach `master` before its `CI` passes, and the
    weekly bot commit, which deploys itself on top of whatever `master` holds, can then publish that untested commit.
 
-No permission settings are needed: the jobs request their own `id-token: write` permission.
+No permission settings are needed: the jobs request their own `id-token: write` (deploy) and `contents: write` (release) permissions.
 
 #### Cutover from Railway
 
@@ -342,6 +343,32 @@ cd apps/banco-proyectos && npm ci && npm run build
 cd ../.. && npx firebase-tools login
 npx firebase-tools deploy --only hosting,firestore:rules --project proyectos-sbc-iot
 ```
+
+### Versions
+
+The app follows semantic versioning, computed by the `build` job of `deploy.yml` from git alone
+([`scripts/next-version.mjs`](apps/banco-proyectos/scripts/next-version.mjs)): the latest `vX.Y.Z` tag and the
+[Conventional Commits](https://www.conventionalcommits.org/) since it, including the commits a merge commit brought in. Nothing is committed back to `master`: the git tags are the source of truth, and the
+`version` in `apps/banco-proyectos/package.json` (`1.0.0`) is only the starting point and is not updated.
+
+| Commits deployed since the latest tag | Next version |
+|---|---|
+| No tag yet | exactly `1.0.0` |
+| A breaking change (`feat!: …`, any `type!:`, or a `BREAKING CHANGE:` footer) | major: `1.1.1` → `2.0.0` |
+| A `feat` | minor: `1.0.0` → `1.1.0` |
+| A `fix` or `perf` | patch: `1.1.0` → `1.1.1` |
+| Only other types (`chore(data): …` of the weekly bot, `docs`, `ci`, `test`, `chore`, `refactor`, merge commits) | no change, no release |
+
+Mixed commits take the highest bump. The version is passed to the build (`APP_VERSION`) and shown discreetly in the footer of every page, «v1.1.0», linking to
+its GitHub Release. A local build without `APP_VERSION` shows «dev». Only after the deploy really went live (not when the freshness check skipped it), the job
+`release` creates the tag `vX.Y.Z` on the deployed commit and its GitHub Release, listing the breaking changes, features and fixes with their short SHAs. A deploy
+with nothing to bump (for example the weekly data refresh) keeps the current version and creates no tag. A version whose deploy failed or was skipped is not lost:
+the next deploy counts those commits again from the same tag. If the `release` job fails after a deploy went live, the footer link of that version leads to a missing
+Release (404) until it is published: re-run the `release` job (within a day, while the notes artifact lasts) or start *Actions* → *Deploy* → *Run workflow* on `master`.
+Two deploys that went live with the same version publish its Release once; the second one stops with a notice.
+
+See every version and its changes in *Releases* on the repository page (https://github.com/CT-Zodiako/banco-proyectos-unimayor/releases), or with
+`gh release list --repo CT-Zodiako/banco-proyectos-unimayor`. To preview the next version locally: `cd apps/banco-proyectos && node scripts/next-version.mjs`.
 
 ## Automatic data refresh
 

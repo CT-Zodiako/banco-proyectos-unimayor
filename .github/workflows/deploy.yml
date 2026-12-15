@@ -5,8 +5,11 @@
 #   ci.yml               - after web, pipelines and firebase pass on a push to master (deploys that commit).
 #   actualizar-datos.yml - after it pushes refreshed data (deploys the bot commit it pushed).
 # It can also be started by hand from master (Actions -> Deploy -> Run workflow).
-# Two jobs: `build` runs npm ci + the Vite build (third-party code) WITHOUT id-token permission and uploads dist/; only `deploy`
-# (GitHub Environment `production`, restricted to master) can request the OIDC token.
+# Three jobs: `build` computes the version (scripts/next-version.mjs, from the vX.Y.Z tags and the Conventional Commits since the
+# latest one), runs npm ci + the Vite build (third-party code) with that version and WITHOUT id-token permission, and uploads dist/;
+# only `deploy` (GitHub Environment `production`, restricted to master) can request the OIDC token; `release` runs only after
+# `deploy` really deployed a new version and is the only job that can write to the repository: it creates the tag vX.Y.Z on the
+# deployed commit and its GitHub Release. Callers grant `contents: write` (release) and `id-token: write` (deploy) to the calling job.
 # A commit older than the tip of master is never deployed over it: see the step «Never deploy an older commit over a newer one».
 # Authentication (see the README, «CI/CD»): Workload Identity Federation through the repository variables
 # GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_DEPLOY_SERVICE_ACCOUNT (no long-lived key). Fallback only when an organization
@@ -40,10 +43,15 @@ jobs:
       contents: read
     outputs:
       sha: ${{ steps.rev.outputs.sha }}
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
     steps:
+      # Full history and tags: the version comes from the latest vX.Y.Z tag and every commit since it.
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Resolve the commit to deploy
         id: rev
@@ -55,8 +63,24 @@ jobs:
           cache: npm
           cache-dependency-path: apps/banco-proyectos/package-lock.json
 
+      # version=X.Y.Z and release=true|false. Nothing to release (e.g. the weekly bot's chore(data) commits): the latest tag's version,
+      # so the footer keeps showing it. No tag yet: 1.0.0. The notes of a release go to the release job as an artifact.
+      # Anything but those two lines fails the build, so the app is never built or released with an empty version.
+      - name: Compute the version
+        id: version
+        working-directory: apps/banco-proyectos
+        run: |
+          out=$(node scripts/next-version.mjs --notes-file "${RUNNER_TEMP}/release-notes.md")
+          if ! grep -Eq '^version=[0-9]+\.[0-9]+\.[0-9]+$' <<< "$out" || ! grep -Eq '^release=(true|false)$' <<< "$out"; then
+            echo "::error::scripts/next-version.mjs did not print version=X.Y.Z and release=true|false; it printed: ${out:-nothing}"
+            exit 1
+          fi
+          echo "$out" >> "$GITHUB_OUTPUT"
+
       - name: Build the app
         working-directory: apps/banco-proyectos
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }} # shown in the footer (src/lib/version.js)
         run: |
           npm ci
           npm run build
@@ -65,6 +89,14 @@ jobs:
         with:
           name: hosting-dist
           path: apps/banco-proyectos/dist
+          if-no-files-found: error
+          retention-days: 1
+
+      - if: steps.version.outputs.release == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes.md
           if-no-files-found: error
           retention-days: 1
 
@@ -83,6 +115,8 @@ jobs:
       cancel-in-progress: false
     env:
       FIREBASE_PROJECT: proyectos-sbc-iot # same as .firebaserc
+    outputs:
+      deployed: ${{ steps.fresh.outputs.deploy }} # 'false' when the freshness check skipped the deploy
     steps:
       - name: Check the branch and the deploy configuration
         id: config
@@ -193,3 +227,33 @@ jobs:
               echo "The commits newer than \`$(git rev-parse --short HEAD)\` on master are only data commits of the weekly bot. Skipping this deploy because that run deploys the newer tip. If that run's deploy failed, use Actions -> Deploy -> Run workflow on master."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Only after a real deploy (not the freshness skip, not a failure) of a commit that brings a new version: the tag vX.Y.Z on the
+  # deployed commit and its GitHub Release with the notes computed by the build. gh creates the tag. With GITHUB_TOKEN, neither starts
+  # another workflow.
+  release:
+    needs: [build, deploy]
+    if: needs.deploy.outputs.deployed == 'true' && needs.build.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # the tag and the Release; only this job can write to the repository
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+
+      # Two deploys that computed their version before either tagged can both go live with the same version: the second one finds
+      # the Release already published and stops with a notice instead of failing.
+      - name: Create the tag and the GitHub Release
+        id: publish
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA: ${{ needs.build.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${VERSION}" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
+            echo "::notice::The Release v${VERSION} already exists (an earlier deploy published it); not creating it again."
+            exit 0
+          fi
+          gh release create "v${VERSION}" --repo "${GITHUB_REPOSITORY}" --target "${SHA}" --title "v${VERSION}" --notes-file release-notes.md

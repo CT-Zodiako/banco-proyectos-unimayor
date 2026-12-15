@@ -12,6 +12,7 @@ import useDocumentTitle from './hooks/useDocumentTitle';
 import LegacyRedirect from './components/LegacyRedirect';
 import logo from './assets/logo.png';
 import { EVENTS_URL, LEGACY_EVENTS_PATH, LEGACY_PUBLISH_PATH, PUBLISH_URL } from './lib/links';
+import { APP_VERSION } from './lib/version';
 import { Mail, Globe, MapPin } from 'lucide-react';
 
 // Every page but Home and the shell of /proyectos (title, summary, loading state; its results are a chunk) is its own chunk (src/lib/routeChunks.js), downloaded when its route opens. The event and journal
@@ -98,6 +99,10 @@ const Footer = () => (
         </div>
         <div className="mt-16 pt-8 border-t border-gray-800 text-center text-xs text-gray-400">
             &copy; {new Date().getFullYear()} Institución Universitaria Colegio Mayor del Cauca. Todos los derechos reservados.
+            {' · '}
+            {APP_VERSION.url
+                ? <a href={APP_VERSION.url} target="_blank" rel="noopener noreferrer" className={LINK}>{APP_VERSION.label}<span className="sr-only"> (novedades de la versión, se abre en otra pestaña)</span></a>
+                : <span>{APP_VERSION.label}</span>}
         </div>
     </footer>
 );

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -94,6 +94,113 @@ test('the weekly refresh deploys the commit it pushed, only when it pushed, on m
     assert.match(d, /github\.ref == 'refs\/heads\/master'/);
     assert.match(d, /^ {6}ref: \$\{\{ needs\.actualizar\.outputs\.sha \}\}/m);
     assert.match(d, /id-token: write/);
+});
+
+// T1 of odd/tasks/version-e-iconos.md (S2, S3, S7): the version is computed before the build and injected into it; the tag and the
+// GitHub Release are created only after a real deploy, by the only job that may write to the repository.
+const permissionsOf = (jobText) => {
+    const lines = jobText.split('\n');
+    const start = lines.indexOf('    permissions:');
+    assert.ok(start >= 0, 'the job declares its permissions');
+    const body = [];
+    for (const line of lines.slice(start + 1)) {
+        if (!/^ {6}\S/.test(line)) break;
+        body.push(line.trim().replace(/\s+#.*$/, ''));
+    }
+    return body.sort();
+};
+
+test('deploy.yml build: full history and tags, the version computed before the build and passed to it, exposed as outputs', () => {
+    const b = job(deploy, 'build');
+    assert.match(b, /^ {10}fetch-depth: 0$/m);
+    assert.match(b, /^ {10}fetch-tags: true$/m);
+    assert.match(b, /^ {6}version: \$\{\{ steps\.version\.outputs\.version \}\}$/m);
+    assert.match(b, /^ {6}release: \$\{\{ steps\.version\.outputs\.release \}\}$/m);
+    const compute = b.indexOf('id: version');
+    const build = b.indexOf('npm run build');
+    assert.ok(compute >= 0 && build > compute, 'the version is computed before the build');
+    assert.match(stepScript(deploy, 'version'), /node scripts\/next-version\.mjs --notes-file "\$\{RUNNER_TEMP\}\/release-notes\.md"/);
+    assert.match(b.slice(compute, build + 20), /^ {10}APP_VERSION: \$\{\{ steps\.version\.outputs\.version \}\}( #.*)?$/m);
+    assert.match(b, /^ {6}- if: steps\.version\.outputs\.release == 'true'\n {8}uses: actions\/upload-artifact@v4\n {8}with:\n {10}name: release-notes$/m);
+    assert.deepEqual(permissionsOf(b), ['contents: read']);
+});
+
+test('deploy.yml: the release job runs only after a real deploy of a release, and only it can write to the repository', () => {
+    assert.match(job(deploy, 'deploy'), /^ {6}deployed: \$\{\{ steps\.fresh\.outputs\.deploy \}\}( #.*)?$/m);
+    assert.deepEqual(permissionsOf(job(deploy, 'deploy')), ['contents: read', 'id-token: write']);
+    assert.doesNotMatch(topLevel(deploy, 'permissions'), /write/);
+    const r = job(deploy, 'release');
+    assert.match(r, /^ {4}needs: \[build, deploy\]$/m);
+    assert.match(r, /^ {4}if: needs\.deploy\.outputs\.deployed == 'true' && needs\.build\.outputs\.release == 'true'$/m);
+    assert.doesNotMatch(r, /always\(\)|!cancelled\(\)|failure\(\)/);
+    assert.deepEqual(permissionsOf(r), ['contents: write']);
+    assert.doesNotMatch(r, /environment:|id-token/);
+    assert.match(r, /^ {10}VERSION: \$\{\{ needs\.build\.outputs\.version \}\}$/m);
+    assert.match(r, /^ {10}SHA: \$\{\{ needs\.build\.outputs\.sha \}\}$/m);
+    assert.match(r, /^ {10}GH_TOKEN: \$\{\{ github\.token \}\}$/m);
+    assert.match(r, /gh release create "v\$\{VERSION\}" --repo "\$\{GITHUB_REPOSITORY\}" --target "\$\{SHA\}" --title "v\$\{VERSION\}" --notes-file release-notes\.md/);
+    assert.match(r, /actions\/download-artifact@v4\n {8}with:\n {10}name: release-notes/);
+    // Only the release job writes; no other job of deploy.yml asks for contents: write.
+    assert.equal(deploy.match(/^ +contents: write\b/gm)?.length, 1);
+});
+
+// A `run: |` step of deploy.yml run for real with bash, with stub commands (shell scripts) first on the PATH. Each stub call is
+// appended to $STUB_LOG as «name args…».
+function runStep(id, stubs, env = {}) {
+    const dir = mkdtempSync(join(tmpdir(), 'deploy-step-'));
+    try {
+        const bin = join(dir, 'bin');
+        mkdirSync(bin);
+        for (const [name, body] of Object.entries(stubs)) {
+            writeFileSync(join(bin, name), `#!/bin/sh\necho "${name} $*" >> "$STUB_LOG"\n${body}\n`);
+            chmodSync(join(bin, name), 0o755);
+        }
+        const output = join(dir, 'output');
+        const log = join(dir, 'log');
+        writeFileSync(output, '');
+        writeFileSync(log, '');
+        const run = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', stepScript(deploy, id)], {
+            cwd: dir,
+            encoding: 'utf8',
+            env: { ...process.env, ...env, PATH: `${bin}:${process.env.PATH}`, GITHUB_OUTPUT: output, RUNNER_TEMP: dir, STUB_LOG: log },
+        });
+        return { status: run.status, stdout: run.stdout, outputs: readFileSync(output, 'utf8'), log: readFileSync(log, 'utf8') };
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+}
+
+test('deploy.yml «Compute the version»: passes a valid version on, fails with an error on anything else (never an empty version)', () => {
+    const ok = runStep('version', { node: "printf 'version=1.2.3\\nrelease=true\\n'" });
+    assert.equal(ok.status, 0, ok.stdout);
+    assert.equal(ok.outputs, 'version=1.2.3\nrelease=true\n');
+    for (const body of ['true', "printf 'version=dev\\nrelease=true\\n'", "printf 'version=1.2.3\\nrelease=maybe\\n'",
+        "printf 'version=1.2.3\\n'", "printf 'version=1.2.3\\nrelease=true\\n'; exit 1"]) {
+        const r = runStep('version', { node: body });
+        assert.notEqual(r.status, 0, body);
+        assert.equal(r.outputs, '', body);
+        if (r.status === 1 && !body.includes('exit 1')) assert.match(r.stdout, /^::error::/m, body);
+    }
+});
+
+test('deploy.yml release step: an existing Release is skipped with a notice; otherwise it is created on the deployed commit', () => {
+    const env = { VERSION: '1.1.0', SHA: 'abc123', GITHUB_REPOSITORY: 'o/r' };
+    const exists = runStep('publish', { gh: 'exit 0' }, env);
+    assert.equal(exists.status, 0, exists.stdout);
+    assert.match(exists.stdout, /^::notice::.*v1\.1\.0/m);
+    assert.equal(exists.log, 'gh release view v1.1.0 --repo o/r\n');
+    const created = runStep('publish', { gh: '[ "$2" = view ] && exit 1; exit 0' }, env);
+    assert.equal(created.status, 0, created.stdout);
+    assert.equal(created.log, 'gh release view v1.1.0 --repo o/r\ngh release create v1.1.0 --repo o/r --target abc123 --title v1.1.0 --notes-file release-notes.md\n');
+    const failed = runStep('publish', { gh: '[ "$2" = view ] && exit 1; exit 1' }, env);
+    assert.equal(failed.status, 1, 'a failed creation fails the job');
+});
+
+test('the callers of deploy.yml grant contents: write (for the release job) and id-token: write (for the deploy job) to that job only', () => {
+    assert.deepEqual(permissionsOf(job(ci, 'deploy')), ['contents: write', 'id-token: write']);
+    assert.doesNotMatch(topLevel(ci, 'permissions'), /write/);
+    for (const name of ['web', 'pipelines', 'firebase']) assert.doesNotMatch(job(ci, name), /permissions:/);
+    assert.deepEqual(permissionsOf(job(actualizar, 'deploy')), ['contents: write', 'id-token: write']);
 });
 
 test('README and the owner runbook create the provider with the identical attribute condition', () => {

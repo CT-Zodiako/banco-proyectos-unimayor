@@ -14,6 +14,8 @@
 #   deploy     - only for a push to master, and only after the three check jobs pass: deploys that commit to Firebase
 #                (Hosting + Firestore rules) through deploy.yml. Pull requests and other branches never deploy. If master
 #                has moved on by then, deploy.yml never ships this older commit over the newer tip (see deploy.yml).
+#                When the deployed commits bring a feat, fix or breaking change, deploy.yml then tags the new version vX.Y.Z and
+#                creates its GitHub Release (README, «Versions»).
 name: CI
 
 on:
@@ -162,7 +164,7 @@ jobs:
     needs: [web, pipelines, firebase]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     permissions:
-      contents: read
+      contents: write # the called release job creates the tag and the GitHub Release (see deploy.yml)
       id-token: write # the called deploy job requests it for Workload Identity Federation (see deploy.yml)
     uses: ./.github/workflows/deploy.yml
     secrets: # the environment secret of `production`, passed by name (see deploy.yml)
